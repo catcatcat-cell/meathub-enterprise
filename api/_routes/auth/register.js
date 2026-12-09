@@ -36,6 +36,10 @@ module.exports = async function handler(req, res) {
        VALUES (?, ?, ?, ?, ?, ?, ?, 'Active')`,
       [id, fullName, username, email, hashPassword(password), contact, address]
     );
+    await db.query(
+      'INSERT INTO login_logs (id, user_id, full_name, email, role, action_type) VALUES (?, ?, ?, ?, ?, ?)',
+      [`LOG-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, id, fullName, email, 'Customer', 'Register']
+    );
 
     const sessionUser = {
       id,

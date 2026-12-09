@@ -40,6 +40,10 @@ module.exports = async function handler(req, res) {
         email: user.email,
         username: user.username
       };
+      await db.query(
+        'INSERT INTO login_logs (id, user_id, full_name, email, role, action_type) VALUES (?, ?, ?, ?, ?, ?)',
+        [`LOG-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, user.id, user.full_name, user.email, user.role, 'Login']
+      );
       const token = signToken(sessionUser);
       res.setHeader('Set-Cookie', `mh_token=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800`);
       return res.status(200).json({ token, user: sessionUser });
@@ -68,6 +72,10 @@ module.exports = async function handler(req, res) {
         email: cust.email,
         username: cust.username
       };
+      await db.query(
+        'INSERT INTO login_logs (id, user_id, full_name, email, role, action_type) VALUES (?, ?, ?, ?, ?, ?)',
+        [`LOG-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cust.id, cust.full_name, cust.email, 'Customer', 'Login']
+      );
       const token = signToken(sessionUser);
       res.setHeader('Set-Cookie', `mh_token=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800`);
       return res.status(200).json({ token, user: sessionUser });

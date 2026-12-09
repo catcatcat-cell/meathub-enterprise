@@ -314,7 +314,10 @@ window.MeatHubApp = (() => {
           <div class="login-right">
             <div class="login-card">
               ${!isReg ? `
-                <h2 style="margin:0 0 6px; font-size:26px; font-weight:800;">Welcome Back</h2>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                  <h2 style="margin:0; font-size:26px; font-weight:800;">Welcome Back</h2>
+                  <span class="badge ${window.MeatHubApi.isBackendMode ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isBackendMode ? 'TiDB Cloud Live' : 'Local Preview'}</span>
+                </div>
                 <p class="text-muted" style="margin:0 0 18px; font-size:13.5px;">Sign in to access your MeatHub Enterprise account.</p>
 
                 <div class="role-tabs">

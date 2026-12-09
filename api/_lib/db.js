@@ -156,6 +156,15 @@ const SCHEMA_STATEMENTS = [
     actor_name VARCHAR(120) NOT NULL DEFAULT 'System',
     created_at VARCHAR(32) NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS login_logs (
+    id VARCHAR(40) PRIMARY KEY,
+    user_id VARCHAR(32) NOT NULL,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    role VARCHAR(32) NOT NULL,
+    action_type VARCHAR(32) NOT NULL DEFAULT 'Login',
+    logged_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )`,
   `CREATE OR REPLACE VIEW users AS
    SELECT id, full_name, username, email, role, status, 'staff_accounts' AS account_table, created_at FROM staff_accounts
    UNION ALL
