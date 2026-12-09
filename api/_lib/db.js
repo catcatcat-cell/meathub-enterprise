@@ -155,7 +155,11 @@ const SCHEMA_STATEMENTS = [
     note VARCHAR(255) NOT NULL DEFAULT '',
     actor_name VARCHAR(120) NOT NULL DEFAULT 'System',
     created_at VARCHAR(32) NOT NULL
-  )`
+  )`,
+  `CREATE OR REPLACE VIEW users AS
+   SELECT id, full_name, username, email, role, status, 'staff_accounts' AS account_table, created_at FROM staff_accounts
+   UNION ALL
+   SELECT id, full_name, username, email, 'Customer' AS role, status, 'customers' AS account_table, created_at FROM customers`
 ];
 
 async function seedIfNeeded(db) {
