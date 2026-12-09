@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="MeatHub Logo">
+  <defs>
+    <linearGradient id="mhMaroon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B152B"/>
+      <stop offset="100%" stop-color="#4E0916"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#mhMaroon)"/>
+  <rect x="6" y="6" width="52" height="52" rx="11" fill="none" stroke="#F4DFC8" stroke-width="1.2" opacity="0.55"/>
+  <!-- Stylized Butcher Cut / Steak & Cleaver Emblem -->
+  <path d="M18 35 C18 24, 29 18, 41 20 C47 21, 50 26, 48 33 C46 41, 38 46, 28 45 C21 44, 18 40, 18 35 Z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M24 34 C26 28, 34 25, 41 27" stroke="#8B152B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="37" r="3.2" fill="#8B152B"/>
+  <path d="M40 14 L50 14 L52 24 L42 24 Z" fill="#F4DFC8" opacity="0.9"/>
+  <rect x="44" y="23" width="3" height="8" rx="1.5" fill="#F4DFC8"/>
+</svg>

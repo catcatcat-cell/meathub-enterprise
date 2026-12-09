@@ -1,0 +1,19 @@
+{
+  "name": "meathub-enterprise",
+  "version": "1.0.0",
+  "description": "MeatHub Enterprise - Meat Business Management & Online Ordering System (Frontend + Node/Vercel API + TiDB Cloud)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "db:init": "node db/init.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}
