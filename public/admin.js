@@ -105,9 +105,11 @@ window.MeatHubAdmin = (() => {
   }
 
   function filterOrdersByRange(orders, range, customFrom, customTo) {
-    const today = '2026-12-09';
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const weekAgoDate = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     if (range === 'today') return orders.filter((o) => o.date === today);
-    if (range === 'week') return orders.filter((o) => o.date >= '2026-12-03' && o.date <= today);
+    if (range === 'week') return orders.filter((o) => o.date >= weekAgoDate && o.date <= today);
     if (range === 'custom' && customFrom && customTo) {
       return orders.filter((o) => o.date >= customFrom && o.date <= customTo);
     }
@@ -736,9 +738,10 @@ window.MeatHubAdmin = (() => {
                   <td>${esc(p.updatedAt || '2026-12-09')}</td>
                   <td>
                     <div style="display:flex; gap:5px;">
+                      <button type="button" class="btn btn-sm btn-outline" onclick="MeatHubAdmin.viewInventoryDetails('${esc(p.id)}')">View</button>
                       <button type="button" class="btn btn-sm btn-success" onclick="MeatHubAdmin.openStockModal('${esc(p.id)}', 'in')">+ In</button>
                       <button type="button" class="btn btn-sm btn-danger" onclick="MeatHubAdmin.openStockModal('${esc(p.id)}', 'out')">- Out</button>
-                      <button type="button" class="btn btn-sm btn-outline" onclick="MeatHubAdmin.openStockModal('${esc(p.id)}', 'set')">Update</button>
+                      <button type="button" class="btn btn-sm btn-outline-maroon" onclick="MeatHubAdmin.openStockModal('${esc(p.id)}', 'set')">Update</button>
                     </div>
                   </td>
                 </tr>
@@ -800,13 +803,27 @@ window.MeatHubAdmin = (() => {
   function renderReports(app) {
     const rType = app.ui.repType || 'Sales Report';
     const rCat = app.ui.repCat || 'All';
+    const rProd = app.ui.repProd || 'All';
+    const rOrdSt = app.ui.repOrdSt || 'All';
+    const rPaySt = app.ui.repPaySt || 'All';
     const rFrom = app.ui.repFrom || '2026-12-01';
-    const rTo = app.ui.repTo || '2026-12-09';
+    const rTo = app.ui.repTo || new Date().toISOString().slice(0, 10);
 
-    const orders = app.state.orders.filter((o) => o.date >= rFrom && o.date <= rTo && o.orderStatus !== 'Cancelled');
+    const orders = app.state.orders.filter((o) => {
+      const inRange = o.date >= rFrom && o.date <= rTo;
+      const matchOrdSt = rOrdSt === 'All' ? o.orderStatus !== 'Cancelled' : o.orderStatus === rOrdSt;
+      const matchPaySt = rPaySt === 'All' || o.paymentStatus === rPaySt;
+      const matchProd = rProd === 'All' || (o.items || []).some((it) => it.productId === rProd);
+      const matchCat = rCat === 'All' || (o.items || []).some((it) => {
+        const p = app.state.products.find((x) => x.id === it.productId);
+        return p && p.category === rCat;
+      });
+      return inRange && matchOrdSt && matchPaySt && matchProd && matchCat;
+    });
+
     const totalSales = orders.reduce((s, o) => s + calcOrderTotal(o), 0);
     const invVal = app.state.products
-      .filter((p) => rCat === 'All' || p.category === rCat)
+      .filter((p) => (rCat === 'All' || p.category === rCat) && (rProd === 'All' || p.id === rProd))
       .reduce((s, p) => s + p.price * p.stock, 0);
     const lowStock = app.state.products.filter((p) => computeStockStatus(p.stock, p.reorderLevel) !== 'In Stock');
 
@@ -821,19 +838,32 @@ window.MeatHubAdmin = (() => {
     return `
       <div class="card toolbar">
         <div class="toolbar-group">
-          <select class="form-control" style="max-width:190px;" onchange="MeatHubAdmin.setUi('repType', this.value)">
+          <select class="form-control" style="max-width:185px;" onchange="MeatHubAdmin.setUi('repType', this.value)">
             ${['Sales Report', 'Product Sales Report', 'Inventory Report', 'Low Stock Report', 'Customer Report', 'Order Report', 'Transaction Report'].map((rt) => `<option value="${rt}" ${rType === rt ? 'selected' : ''}>${rt}</option>`).join('')}
           </select>
-          <input type="date" class="form-control" style="max-width:150px;" value="${esc(rFrom)}" onchange="MeatHubAdmin.setUi('repFrom', this.value)">
-          <input type="date" class="form-control" style="max-width:150px;" value="${esc(rTo)}" onchange="MeatHubAdmin.setUi('repTo', this.value)">
-          <select class="form-control" style="max-width:160px;" onchange="MeatHubAdmin.setUi('repCat', this.value)">
+          <input type="date" class="form-control" style="max-width:145px;" value="${esc(rFrom)}" onchange="MeatHubAdmin.setUi('repFrom', this.value)">
+          <input type="date" class="form-control" style="max-width:145px;" value="${esc(rTo)}" onchange="MeatHubAdmin.setUi('repTo', this.value)">
+          <select class="form-control" style="max-width:150px;" onchange="MeatHubAdmin.setUi('repCat', this.value)">
             <option value="All">All Categories</option>
             ${app.state.categories.map((c) => `<option value="${esc(c.name)}" ${rCat === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
           </select>
+          <select class="form-control" style="max-width:170px;" onchange="MeatHubAdmin.setUi('repProd', this.value)">
+            <option value="All">All Products</option>
+            ${app.state.products.map((p) => `<option value="${esc(p.id)}" ${rProd === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+          </select>
+          <select class="form-control" style="max-width:155px;" onchange="MeatHubAdmin.setUi('repOrdSt', this.value)">
+            <option value="All">Order Status: Active</option>
+            ${['Pending', 'Confirmed', 'Preparing', 'Ready for Pickup', 'Out for Delivery', 'Completed', 'Cancelled'].map((s) => `<option value="${s}" ${rOrdSt === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <select class="form-control" style="max-width:155px;" onchange="MeatHubAdmin.setUi('repPaySt', this.value)">
+            <option value="All">All Payment Status</option>
+            ${['Paid', 'Unpaid', 'Partially Paid', 'Refunded'].map((s) => `<option value="${s}" ${rPaySt === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
         </div>
         <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" onclick="MeatHubApp.toast('Report generated.', 'success'); MeatHubApp.render()">Generate Report</button>
           <button type="button" class="btn btn-outline-maroon" onclick="MeatHubAdmin.exportReportCsv()">Export CSV</button>
-          <button type="button" class="btn btn-primary" onclick="window.print()">Print Report</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Print Report</button>
         </div>
       </div>
 
@@ -877,7 +907,7 @@ window.MeatHubAdmin = (() => {
   function renderSettings(app) {
     const s = app.state.settings;
     return `
-      <form onsubmit="MeatHubAdmin.saveSettings(event)" class="grid-2" style="align-items:start;">
+      <form onsubmit="MeatHubAdmin.saveSettings(event)" class="grid-2" style="align-items:start; margin-bottom:18px;">
         <div class="card">
           <h3 style="margin:0 0 16px;">Business &amp; Admin Profile</h3>
           <div class="form-group"><label class="form-label">Business Name</label><input id="setBizName" class="form-control" value="${esc(s.businessName)}" required></div>
@@ -909,6 +939,13 @@ window.MeatHubAdmin = (() => {
             <button type="button" class="btn btn-outline" onclick="MeatHubApp.render()">Cancel</button>
           </div>
         </div>
+      </form>
+
+      <form onsubmit="MeatHubAdmin.changePassword(event)" class="card" style="max-width:520px;">
+        <h3 style="margin:0 0 14px;">Password Settings</h3>
+        <div class="form-group"><label class="form-label">Current Password</label><input type="password" id="pwCurrent" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">New Password</label><input type="password" id="pwNew" class="form-control" required></div>
+        <button type="submit" class="btn btn-outline-maroon">Update Password</button>
       </form>
     `;
   }
@@ -1108,6 +1145,8 @@ window.MeatHubAdmin = (() => {
       const c = app.state.customers.find((x) => x.id === id);
       if (!c) return;
       const cOrders = app.state.orders.filter((o) => o.customerId === c.id);
+      const cOrderIds = new Set(cOrders.map((o) => o.id));
+      const cTxs = app.state.transactions.filter((t) => cOrderIds.has(t.orderId) || t.customerName === c.fullName);
       const total = cOrders.filter((o) => o.orderStatus !== 'Cancelled').reduce((s, o) => s + calcOrderTotal(o), 0);
       app.openModal(
         `Customer — ${c.fullName}`,
@@ -1119,14 +1158,22 @@ window.MeatHubAdmin = (() => {
             <div style="margin-top:8px;"><strong>Total Purchases:</strong> <span class="text-maroon fw-700">${formatPeso(total)}</span></div>
           </div>
           <h4 style="margin:0 0 8px;">Order History (${cOrders.length})</h4>
-          <div class="table-wrap">
+          <div class="table-wrap" style="margin-bottom:14px;">
             <table class="mh-table">
               <thead><tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
               <tbody>${cOrders.map((o) => `<tr><td>${esc(o.id)}</td><td>${esc(o.date)}</td><td>${formatPeso(calcOrderTotal(o))}</td><td>${badgeHtml(o.orderStatus)}</td></tr>`).join('') || '<tr><td colspan="4">No orders yet.</td></tr>'}</tbody>
             </table>
           </div>
+          <h4 style="margin:0 0 8px;">Recent Transactions (${cTxs.length})</h4>
+          <div class="table-wrap">
+            <table class="mh-table">
+              <thead><tr><th>Transaction ID</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>${cTxs.map((t) => `<tr><td>${esc(t.id)}</td><td>${esc(t.paymentMethod)}</td><td>${formatPeso(t.totalAmount)}</td><td>${badgeHtml(t.paymentStatus)}</td></tr>`).join('') || '<tr><td colspan="4">No transactions yet.</td></tr>'}</tbody>
+            </table>
+          </div>
         `,
-        `<button type="button" class="btn btn-outline" onclick="MeatHubApp.closeModal()">Close</button>`
+        `<button type="button" class="btn btn-outline" onclick="MeatHubApp.closeModal()">Close</button>`,
+        'modal-lg'
       );
     },
     editCustomer(id) {
@@ -1594,6 +1641,49 @@ window.MeatHubAdmin = (() => {
         }
         app.toast('Settings saved successfully.', 'success');
         app.render();
+      } catch (err) {
+        app.toast(err.message, 'error');
+      }
+    },
+    viewInventoryDetails(productId) {
+      const app = window.MeatHubApp;
+      const p = app.state.products.find((x) => x.id === productId);
+      if (!p) return;
+      const st = computeStockStatus(p.stock, p.reorderLevel);
+      app.openModal(
+        `Inventory Details — ${p.name}`,
+        `
+          <div><strong>Product ID:</strong> ${esc(p.id)} · ${badgeHtml(st)}</div>
+          <div><strong>Category:</strong> ${esc(p.category)}</div>
+          <div><strong>Quantity on Hand:</strong> ${p.stock} ${esc(p.unit)} (Reorder Level: ${p.reorderLevel})</div>
+          <div><strong>Batch Number:</strong> ${esc(p.batchNumber || '—')}</div>
+          <div><strong>Expiration Date:</strong> ${esc(p.expirationDate || '—')}</div>
+          <div><strong>Last Updated:</strong> ${esc(p.updatedAt || '—')}</div>
+        `,
+        `<button type="button" class="btn btn-outline" onclick="MeatHubApp.closeModal()">Close</button>`,
+        'modal-sm'
+      );
+    },
+    async changePassword(e) {
+      e.preventDefault();
+      const app = window.MeatHubApp;
+      const currentPassword = document.getElementById('pwCurrent').value;
+      const newPassword = document.getElementById('pwNew').value;
+      if (!newPassword || newPassword.length < 6) {
+        return app.toast('New password must be at least 6 characters.', 'error');
+      }
+      try {
+        if (window.MeatHubApi.isBackendMode) {
+          await window.MeatHubApi.request('/api/settings', 'PUT', { passwordChange: { currentPassword, newPassword } });
+        } else {
+          const u = app.state.staff.find((s) => s.id === app.session.id);
+          if (!u || u.password !== currentPassword) return app.toast('Current password is incorrect.', 'error');
+          u.password = newPassword;
+          app.persist();
+        }
+        document.getElementById('pwCurrent').value = '';
+        document.getElementById('pwNew').value = '';
+        app.toast('Password updated successfully.', 'success');
       } catch (err) {
         app.toast(err.message, 'error');
       }
