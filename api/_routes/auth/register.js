@@ -1,5 +1,5 @@
-const { ensureInitialized } = require('../_lib/db');
-const { hashPassword, signToken } = require('../_lib/auth');
+const { ensureInitialized } = require('../../_lib/db');
+const { hashPassword, signToken } = require('../../_lib/auth');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {

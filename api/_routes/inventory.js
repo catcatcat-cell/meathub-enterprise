@@ -1,6 +1,6 @@
-const { requireRole } = require('./_lib/auth');
-const { ensureInitialized, mapProductRow } = require('./_lib/db');
-const { computeStockStatus } = require('./_lib/catalog');
+const { requireRole } = require('../_lib/auth');
+const { ensureInitialized, mapProductRow } = require('../_lib/db');
+const { computeStockStatus } = require('../_lib/catalog');
 
 module.exports = async function handler(req, res) {
   const db = await ensureInitialized();

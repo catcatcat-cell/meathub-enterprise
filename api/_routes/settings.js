@@ -1,5 +1,5 @@
-const { requireRole, hashPassword, verifyPassword } = require('./_lib/auth');
-const { ensureInitialized, mapSettingsRow } = require('./_lib/db');
+const { requireRole, hashPassword, verifyPassword } = require('../_lib/auth');
+const { ensureInitialized, mapSettingsRow } = require('../_lib/db');
 
 module.exports = async function handler(req, res) {
   const db = await ensureInitialized();

@@ -1,5 +1,5 @@
-const { requireRole } = require('./_lib/auth');
-const { getBootstrapData } = require('./_lib/db');
+const { requireRole } = require('../_lib/auth');
+const { getBootstrapData } = require('../_lib/db');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
