@@ -270,6 +270,26 @@ async function seedIfNeeded(db) {
 async function ensureInitialized() {
   if (!initPromise) {
     initPromise = (async () => {
+      if (!isDbConfigured()) {
+        throw new Error('TiDB Cloud environment variables (TIDB_HOST, TIDB_USER, TIDB_PASSWORD) are not configured.');
+      }
+      const dbName = String(process.env.TIDB_DATABASE || 'meathub_enterprise').trim();
+      if (!/^[a-zA-Z0-9_]+$/.test(dbName)) {
+        throw new Error('Invalid TIDB_DATABASE name. Use letters, numbers, and underscores only.');
+      }
+      const sslEnabled = process.env.TIDB_SSL !== 'false';
+      const bootstrapConn = await mysql.createConnection({
+        host: process.env.TIDB_HOST,
+        port: Number(process.env.TIDB_PORT || 4000),
+        user: process.env.TIDB_USER,
+        password: process.env.TIDB_PASSWORD,
+        ssl: sslEnabled ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
+      });
+      try {
+        await bootstrapConn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+      } finally {
+        await bootstrapConn.end();
+      }
       const db = getPool();
       for (const stmt of SCHEMA_STATEMENTS) {
         await db.query(stmt);
