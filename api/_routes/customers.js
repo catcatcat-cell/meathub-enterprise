@@ -13,7 +13,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'PUT' || req.method === 'PATCH') {
-    const user = requireRole(req, res, ['Admin', 'Manager', 'Customer']);
+    const user = requireRole(req, res, ['Admin', 'Manager', 'Staff', 'Customer']);
     if (!user) return;
     const targetId = String(body.id || '').trim();
     if (!targetId) return res.status(400).json({ error: 'Customer ID is required.' });

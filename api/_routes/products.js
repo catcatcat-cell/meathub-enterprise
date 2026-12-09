@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ products: rows.map(mapProductRow) });
   }
 
-  const user = requireRole(req, res, ['Admin', 'Manager']);
+  const user = requireRole(req, res, ['Admin', 'Manager', 'Staff']);
   if (!user) return;
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});

@@ -1,5 +1,5 @@
 /**
- * MeatHub Enterprise – Separate Admin, Manager & Staff Dashboards and Full Management Modules
+ * MeatHub Enterprise – Separate Admin & Unified Staff/Manager Dashboards and Full Management Modules
  */
 
 window.MeatHubAdmin = (() => {
@@ -7,32 +7,34 @@ window.MeatHubAdmin = (() => {
 
   function renderAdminShell(app) {
     const role = app.session.role;
+    const isAdmin = role === 'Admin';
     const allNav = [
       { key: 'dashboard', label: 'Dashboard', icon: '📊', roles: ['Admin', 'Manager', 'Staff'] },
       { key: 'products', label: 'Products', icon: '🥩', roles: ['Admin', 'Manager', 'Staff'] },
-      { key: 'categories', label: 'Categories', icon: '🏷️', roles: ['Admin', 'Manager'] },
-      { key: 'customers', label: 'Customers', icon: '👥', roles: ['Admin', 'Manager'] },
+      { key: 'categories', label: 'Categories', icon: '🏷️', roles: ['Admin', 'Manager', 'Staff'] },
+      { key: 'customers', label: 'Customers', icon: '👥', roles: ['Admin', 'Manager', 'Staff'] },
       { key: 'orders', label: 'Orders', icon: '🧾', roles: ['Admin', 'Manager', 'Staff'] },
       { key: 'transactions', label: 'Transactions', icon: '💳', roles: ['Admin', 'Manager', 'Staff'] },
       { key: 'inventory', label: 'Inventory', icon: '📦', roles: ['Admin', 'Manager', 'Staff'] },
-      { key: 'staff', label: role === 'Manager' ? 'Staff Overview' : 'Staff Management', icon: '🪪', roles: ['Admin', 'Manager'] },
-      { key: 'reports', label: 'Reports', icon: '📈', roles: ['Admin', 'Manager'] },
+      { key: 'staff', label: isAdmin ? 'Staff Management' : 'Staff Overview', icon: '🪪', roles: ['Admin', 'Manager', 'Staff'] },
+      { key: 'reports', label: 'Reports', icon: '📈', roles: ['Admin', 'Manager', 'Staff'] },
       { key: 'settings', label: 'Settings', icon: '⚙️', roles: ['Admin'] }
     ];
 
     const allowedNav = allNav.filter((n) => n.roles.includes(role));
     if (!allowedNav.some((n) => n.key === app.adminPage)) app.adminPage = 'dashboard';
 
-    const panelLabel = role === 'Admin' ? 'ADMIN PANEL' : role === 'Manager' ? 'MANAGER PANEL' : 'STAFF PANEL';
+    const panelLabel = isAdmin ? 'ADMIN PANEL' : 'STAFF / MANAGER PANEL';
+    const roleBadge = isAdmin ? 'Admin' : 'Staff / Manager';
     const titles = {
-      dashboard: role === 'Admin' ? 'Admin Dashboard' : role === 'Manager' ? 'Manager Operations Dashboard' : 'Staff Counter Dashboard',
+      dashboard: isAdmin ? 'Admin Dashboard' : 'Staff & Manager Operations Dashboard',
       products: 'Product Management',
       categories: 'Category Management',
       customers: 'Customer Management',
       orders: 'Order Management',
       transactions: 'Sales & Transactions',
       inventory: 'Inventory Management',
-      staff: role === 'Manager' ? 'Staff Roster Overview' : 'Staff Management',
+      staff: isAdmin ? 'Staff Management' : 'Staff Roster Overview',
       reports: 'Reports & Analytics',
       settings: 'System Settings'
     };
@@ -69,7 +71,7 @@ window.MeatHubAdmin = (() => {
             </div>
             <div style="display:flex; align-items:center; gap:14px;">
               <span class="badge ${window.MeatHubApi.isBackendMode ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isBackendMode ? 'TiDB Cloud Connected' : 'Local Preview Mode'}</span>
-              <span class="badge badge-maroon">${esc(role)}</span>
+              <span class="badge badge-maroon">${esc(roleBadge)}</span>
               <div style="text-align:right;">
                 <div style="font-size:13px; font-weight:700;">${esc(app.session.fullName)}</div>
                 <div class="text-muted" style="font-size:11.5px;">${esc(app.session.email)}</div>
@@ -87,9 +89,8 @@ window.MeatHubAdmin = (() => {
   function renderPage(app) {
     switch (app.adminPage) {
       case 'dashboard':
-        if (app.session.role === 'Staff') return renderStaffDashboard(app);
-        if (app.session.role === 'Manager') return renderManagerDashboard(app);
-        return renderAdminDashboard(app);
+        if (app.session.role === 'Admin') return renderAdminDashboard(app);
+        return renderStaffManagerDashboard(app);
       case 'products': return renderProducts(app);
       case 'categories': return renderCategories(app);
       case 'customers': return renderCustomers(app);
@@ -260,39 +261,40 @@ window.MeatHubAdmin = (() => {
     `;
   }
 
-  function renderManagerDashboard(app) {
+  function renderStaffManagerDashboard(app) {
     const m = computeDashboardMetrics(app);
-    const pendingCount = app.state.orders.filter((o) => ['Pending', 'Confirmed', 'Preparing'].includes(o.orderStatus)).length;
+    const activeOrders = app.state.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.orderStatus));
+    const lowStock = app.state.products.filter((p) => computeStockStatus(p.stock, p.reorderLevel) !== 'In Stock');
     const activeStaff = app.state.staff.filter((s) => s.status === 'Active').length;
-    const { dateItems } = renderSharedCharts(app, m.filteredOrders);
     const invValue = app.state.products.reduce((sum, p) => sum + Number(p.price) * Number(p.stock), 0);
+    const { dateItems } = renderSharedCharts(app, m.filteredOrders);
 
     return `
       <div class="card" style="margin-bottom:18px; border-left:4px solid var(--mh-maroon);">
-        <h3 style="margin:0 0 4px;">Manager Operations Command Center</h3>
-        <p class="text-muted" style="margin:0; font-size:13px;">Monitor branch sales performance, order fulfillment queue, stock valuation, and active personnel.</p>
+        <h3 style="margin:0 0 4px;">Staff &amp; Manager Operations Workspace</h3>
+        <p class="text-muted" style="margin:0; font-size:13px;">Process incoming customer orders, update fulfillment statuses, monitor branch revenue and inventory valuation, and track cold-storage stock.</p>
       </div>
 
       <div class="kpi-grid">
         <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('orders')">
-          <div class="kpi-label">Active Fulfillment Queue</div>
-          <div class="kpi-value text-maroon">${pendingCount}</div>
+          <div class="kpi-label">Active Order Queue</div>
+          <div class="kpi-value text-maroon">${activeOrders.length}</div>
           <div class="kpi-sub">Pending / Confirmed / Preparing</div>
         </button>
         <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('transactions')">
-          <div class="kpi-label">Period Sales Volume</div>
-          <div class="kpi-value">${formatPeso(m.totalSales)}</div>
-          <div class="kpi-sub">Total branch revenue</div>
+          <div class="kpi-label">Branch Sales Volume</div>
+          <div class="kpi-value text-maroon">${formatPeso(m.totalSales)}</div>
+          <div class="kpi-sub">Record &amp; print receipts</div>
         </button>
         <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('inventory')">
           <div class="kpi-label">Inventory Valuation</div>
-          <div class="kpi-value text-maroon">${formatPeso(invValue)}</div>
+          <div class="kpi-value">${formatPeso(invValue)}</div>
           <div class="kpi-sub">${m.totalProducts} SKUs monitored</div>
         </button>
         <button type="button" class="kpi-card" onclick="MeatHubAdmin.openLowStockInventory()">
-          <div class="kpi-label">Low Stock Items</div>
-          <div class="kpi-value" style="color:var(--mh-amber);">${m.lowStockItems.length}</div>
-          <div class="kpi-sub">Needs restock review</div>
+          <div class="kpi-label">Stock Alerts</div>
+          <div class="kpi-value" style="color:var(--mh-amber);">${lowStock.length}</div>
+          <div class="kpi-sub">Low or out of stock items</div>
         </button>
         <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('staff')">
           <div class="kpi-label">Active Staff &amp; Admins</div>
@@ -301,65 +303,7 @@ window.MeatHubAdmin = (() => {
         </button>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3 style="margin:0 0 12px; font-size:16px;">Branch Revenue Trend (₱)</h3>
-          ${buildLineChartSvg(dateItems, { isCurrency: true })}
-        </div>
-        <div class="card">
-          <h3 style="margin:0 0 12px; font-size:16px;">Orders Requiring Manager Oversight</h3>
-          ${app.state.orders.slice(0, 5).map((o) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #F1F3F5;">
-              <div>
-                <strong>${esc(o.id)}</strong> · ${esc(o.customerName)}
-                <div class="text-muted" style="font-size:12px;">${esc(o.fulfillment)} · ${formatPeso(calcOrderTotal(o))}</div>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                ${badgeHtml(o.orderStatus)}
-                <button type="button" class="btn btn-sm btn-outline-maroon" onclick="MeatHubAdmin.openOrderModal('${esc(o.id)}')">Manage</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  function renderStaffDashboard(app) {
-    const activeOrders = app.state.orders.filter((o) => !['Completed', 'Cancelled'].includes(o.orderStatus));
-    const lowStock = app.state.products.filter((p) => computeStockStatus(p.stock, p.reorderLevel) !== 'In Stock');
-    const todaySales = app.state.transactions.filter((t) => t.paymentStatus === 'Paid').reduce((s, t) => s + Number(t.totalAmount || 0), 0);
-
-    return `
-      <div class="card" style="margin-bottom:18px; border-left:4px solid var(--mh-maroon);">
-        <h3 style="margin:0 0 4px;">Staff Counter &amp; Butcher Operations</h3>
-        <p class="text-muted" style="margin:0; font-size:13px;">Process incoming customer orders, update fulfillment statuses, record counter sales, and verify cold-storage stock.</p>
-      </div>
-
-      <div class="kpi-grid">
-        <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('orders')">
-          <div class="kpi-label">Orders to Process</div>
-          <div class="kpi-value text-maroon">${activeOrders.length}</div>
-          <div class="kpi-sub">Click to update order status</div>
-        </button>
-        <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('products')">
-          <div class="kpi-label">Available Meat Products</div>
-          <div class="kpi-value">${app.state.products.length}</div>
-          <div class="kpi-sub">Check weights &amp; prices</div>
-        </button>
-        <button type="button" class="kpi-card" onclick="MeatHubApp.goAdmin('transactions')">
-          <div class="kpi-label">Paid Transactions</div>
-          <div class="kpi-value text-maroon">${formatPeso(todaySales)}</div>
-          <div class="kpi-sub">Record &amp; print receipts</div>
-        </button>
-        <button type="button" class="kpi-card" onclick="MeatHubAdmin.openLowStockInventory()">
-          <div class="kpi-label">Stock Alerts</div>
-          <div class="kpi-value" style="color:var(--mh-amber);">${lowStock.length}</div>
-          <div class="kpi-sub">Low or out of stock items</div>
-        </button>
-      </div>
-
-      <div class="grid-2">
+      <div class="grid-2" style="margin-bottom:18px;">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h3 style="margin:0; font-size:16px;">Active Customer Order Queue</h3>
@@ -398,11 +342,16 @@ window.MeatHubAdmin = (() => {
           `).join('') : '<p class="text-muted">All products are currently In Stock.</p>'}
         </div>
       </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px; font-size:16px;">Branch Revenue Trend (₱)</h3>
+        ${buildLineChartSvg(dateItems, { isCurrency: true })}
+      </div>
     `;
   }
 
   function renderProducts(app) {
-    const canEdit = app.session.role === 'Admin' || app.session.role === 'Manager';
+    const canEdit = ['Admin', 'Manager', 'Staff'].includes(app.session.role);
     const q = (app.ui.prodSearch || '').trim().toLowerCase();
     const cat = app.ui.prodCat || 'All';
     const stFilter = app.ui.prodStatus || 'All';

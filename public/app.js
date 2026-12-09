@@ -113,9 +113,10 @@ window.MeatHubApp = (() => {
 
       // Local fallback mode
       const identLow = ident.toLowerCase();
-      if (role === 'Admin' || role === 'Manager' || role === 'Staff') {
+      if (role === 'Admin' || role === 'Staff / Manager' || role === 'Manager' || role === 'Staff') {
+        const targetRoles = role === 'Admin' ? ['Admin'] : ['Staff', 'Manager'];
         const user = this.state.staff.find((s) =>
-          s.role === role &&
+          targetRoles.includes(s.role) &&
           (s.username.toLowerCase() === identLow || s.email.toLowerCase() === identLow) &&
           s.password === pw
         );
@@ -317,7 +318,7 @@ window.MeatHubApp = (() => {
                 <p class="text-muted" style="margin:0 0 18px; font-size:13.5px;">Sign in to access your MeatHub Enterprise account.</p>
 
                 <div class="role-tabs">
-                  ${['Admin', 'Manager', 'Staff', 'Customer'].map((role) => `
+                  ${['Admin', 'Staff / Manager', 'Customer'].map((role) => `
                     <button type="button" class="role-tab ${r === role ? 'active' : ''}" onclick="MeatHubApp.setLoginRole('${role}')">${role}</button>
                   `).join('')}
                 </div>

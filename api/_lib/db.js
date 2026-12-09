@@ -378,7 +378,7 @@ async function getBootstrapData(user) {
 
   const [custRows] = await db.query('SELECT id, full_name, username, email, contact, address, status FROM customers ORDER BY id');
   const [staffRows] =
-    user.role === 'Admin' || user.role === 'Manager'
+    user.role === 'Admin' || user.role === 'Manager' || user.role === 'Staff'
       ? await db.query('SELECT id, full_name, username, email, contact, role, status, is_protected FROM staff_accounts ORDER BY id')
       : [[]];
   const [ordRows] = await db.query('SELECT * FROM orders ORDER BY order_date DESC, id DESC');

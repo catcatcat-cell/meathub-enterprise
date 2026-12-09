@@ -17,10 +17,11 @@ module.exports = async function handler(req, res) {
 
     const db = await ensureInitialized();
 
-    if (role === 'Admin' || role === 'Manager' || role === 'Staff') {
+    if (role === 'Admin' || role === 'Staff / Manager' || role === 'Manager' || role === 'Staff') {
+      const targetRoles = role === 'Admin' ? ['Admin'] : ['Staff', 'Manager'];
       const [rows] = await db.query(
-        'SELECT * FROM staff_accounts WHERE (LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?)) AND role = ? LIMIT 1',
-        [identifier, identifier, role]
+        'SELECT * FROM staff_accounts WHERE (LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?)) AND role IN (?) LIMIT 1',
+        [identifier, identifier, targetRoles]
       );
       const user = rows[0];
       if (!user || !verifyPassword(password, user.password_hash)) {

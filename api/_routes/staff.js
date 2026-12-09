@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
 
   if (req.method === 'GET') {
-    const user = requireRole(req, res, ['Admin', 'Manager']);
+    const user = requireRole(req, res, ['Admin', 'Manager', 'Staff']);
     if (!user) return;
     const [rows] = await db.query('SELECT id, full_name, username, email, contact, role, status, is_protected FROM staff_accounts ORDER BY id');
     return res.status(200).json({ staff: rows.map(mapStaffRow) });
