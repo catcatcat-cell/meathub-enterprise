@@ -7,6 +7,7 @@ const {
   DEFAULT_STAFF,
   DEFAULT_CUSTOMERS,
   DEFAULT_ORDERS,
+  HISTORICAL_ORDERS_25,
   computeStockStatus
 } = require('./catalog');
 
@@ -305,6 +306,45 @@ async function seedIfNeeded(db) {
         `INSERT IGNORE INTO transactions (id, order_id, customer_name, tx_date, payment_method, subtotal, total_amount, payment_status)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [`TXN-2026-${txSeq++}`, o.id, o.customerName, o.date, o.paymentMethod, subtotal, total, o.paymentStatus]
+      );
+    }
+  }
+
+  // 7. 25 Historical Orders & Transactions (idempotent seed for analytics & BI history)
+  const [histCheck] = await db.query("SELECT id FROM orders WHERE id = 'ORD-HIST-001' LIMIT 1");
+  if (histCheck.length === 0) {
+    let histIdx = 1;
+    for (const o of HISTORICAL_ORDERS_25) {
+      const subtotal = Number(o.items.reduce((sum, it) => sum + Number(it.qty) * Number(it.unitPrice), 0).toFixed(2));
+      const total = Number((subtotal + Number(o.deliveryFee || 0)).toFixed(2));
+      const timeline = o.orderStatus === 'Cancelled'
+        ? [{ status: 'Pending', at: `${o.date} 09:00` }, { status: 'Cancelled', at: `${o.date} 09:30` }]
+        : [{ status: 'Pending', at: `${o.date} 09:00` }, { status: 'Confirmed', at: `${o.date} 09:15` }, { status: 'Completed', at: `${o.date} 13:00` }];
+
+      await db.query(
+        `INSERT IGNORE INTO orders (id, client_request_id, customer_id, customer_name, order_date, fulfillment, address, payment_method, payment_status, order_status, delivery_fee, subtotal, total_amount, stock_deducted, timeline_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          o.id, `hist-${o.id}`, o.customerId, o.customerName, o.date, o.fulfillment, o.address,
+          o.paymentMethod, o.paymentStatus, o.orderStatus, o.deliveryFee, subtotal, total,
+          o.stockDeducted ? 1 : 0, JSON.stringify(timeline)
+        ]
+      );
+      const [itemExists] = await db.query('SELECT id FROM order_items WHERE order_id = ? LIMIT 1', [o.id]);
+      if (itemExists.length === 0) {
+        for (const it of o.items) {
+          await db.query(
+            `INSERT INTO order_items (order_id, product_id, product_name, qty, unit, unit_price, line_total)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [o.id, it.productId, it.name, it.qty, it.unit, it.unitPrice, Number((Number(it.qty) * Number(it.unitPrice)).toFixed(2))]
+          );
+        }
+      }
+      const txId = `TXN-HIST-${String(histIdx++).padStart(3, '0')}`;
+      await db.query(
+        `INSERT IGNORE INTO transactions (id, order_id, customer_name, tx_date, payment_method, transaction_reference, subtotal, total_amount, payment_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [txId, o.id, o.customerName, o.date, o.paymentMethod, o.transactionReference || '', subtotal, total, o.paymentStatus]
       );
     }
   }
