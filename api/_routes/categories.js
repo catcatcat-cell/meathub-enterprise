@@ -1,5 +1,5 @@
 const { requireRole } = require('../_lib/auth');
-const { ensureInitialized } = require('../_lib/db');
+const { ensureInitialized, recordDeletion } = require('../_lib/db');
 
 module.exports = async function handler(req, res) {
   const db = await ensureInitialized();
@@ -54,6 +54,7 @@ module.exports = async function handler(req, res) {
         });
       }
       await db.query('DELETE FROM categories WHERE id = ?', [id]);
+      await recordDeletion(db, 'categories', id, user.email);
       return res.status(200).json({ ok: true, id });
     }
 

@@ -23,6 +23,9 @@ for (const [routePath, handler] of Object.entries(routes)) {
   app.all(routePath, (req, res) => handler(req, res));
 }
 
+app.use('/api/integration/v1', require('./_routes/integration'));
+app.all('/api/integration/clients', require('./_routes/integration-admin'));
+
 app.use('/api/*', (req, res) => {
   res.status(404).json({ error: `API route not found: ${req.originalUrl}` });
 });

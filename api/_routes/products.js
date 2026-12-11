@@ -1,5 +1,5 @@
 const { requireRole } = require('../_lib/auth');
-const { ensureInitialized, mapProductRow } = require('../_lib/db');
+const { ensureInitialized, mapProductRow, recordDeletion } = require('../_lib/db');
 const { computeStockStatus } = require('../_lib/catalog');
 
 module.exports = async function handler(req, res) {
@@ -84,7 +84,10 @@ module.exports = async function handler(req, res) {
     if (req.method === 'DELETE') {
       const id = String(req.query?.id || body.id || '').trim();
       if (!id) return res.status(400).json({ error: 'Product ID is required.' });
-      await db.query('DELETE FROM products WHERE id = ?', [id]);
+      const [delRes] = await db.query('DELETE FROM products WHERE id = ?', [id]);
+      if (delRes.affectedRows > 0) {
+        await recordDeletion(db, 'products', id, user.email);
+      }
       return res.status(200).json({ ok: true, id });
     }
 

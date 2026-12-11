@@ -43,77 +43,77 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'FM-004', name: 'Fresh Pork Kasim (Shoulder)', category: 'Fresh Meat', unit: 'kg', price: 295.00, stock: 28, reorderLevel: 8,
-    image: 'images/products/pork-kasim.png', batchNumber: 'B-FM-2612D', expirationDate: '2026-12-14',
+    image: 'images/products/pork-kasim.jpg', batchNumber: 'B-FM-2612D', expirationDate: '2026-12-14',
     description: 'Well-marbled pork shoulder (kasim) ideal for adobo, mechado, and slow-simmered Filipino favorites.'
   },
   {
     id: 'FM-005', name: 'Fresh Pork Pigue (Ham Cut)', category: 'Fresh Meat', unit: 'kg', price: 290.00, stock: 24, reorderLevel: 6,
-    image: 'images/products/pork-pigue.png', batchNumber: 'B-FM-2612E', expirationDate: '2026-12-14',
+    image: 'images/products/pork-pigue.jpg', batchNumber: 'B-FM-2612E', expirationDate: '2026-12-14',
     description: 'Lean hind-leg pork pigue cut trimmed cleanly for menudo, afritada, and everyday home cooking.'
   },
   {
     id: 'FM-006', name: 'Fresh Pork Chop', category: 'Fresh Meat', unit: 'kg', price: 310.00, stock: 30, reorderLevel: 8,
-    image: 'images/products/pork-chop.png', batchNumber: 'B-FM-2612F', expirationDate: '2026-12-13',
+    image: 'images/products/pork-chop.jpg', batchNumber: 'B-FM-2612F', expirationDate: '2026-12-13',
     description: 'Juicy bone-in center-cut pork chops ready for breading, pan-frying, or backyard grilling.'
   },
   {
     id: 'FM-007', name: 'Fresh Pork Giniling (Ground Pork)', category: 'Fresh Meat', unit: 'kg', price: 280.00, stock: 22, reorderLevel: 6,
-    image: 'images/products/pork-giniling.png', batchNumber: 'B-FM-2612G', expirationDate: '2026-12-12',
+    image: 'images/products/pork-giniling.jpg', batchNumber: 'B-FM-2612G', expirationDate: '2026-12-12',
     description: 'Freshly ground pork shoulder blend perfect for lumpiang shanghai, torta, and savory picadillo.'
   },
   {
     id: 'FM-008', name: 'Fresh Pork Pata (Front Hock)', category: 'Fresh Meat', unit: 'kg', price: 250.00, stock: 18, reorderLevel: 5,
-    image: 'images/products/pork-pata.png', batchNumber: 'B-FM-2612H', expirationDate: '2026-12-14',
+    image: 'images/products/pork-pata.jpg', batchNumber: 'B-FM-2612H', expirationDate: '2026-12-14',
     description: 'Meaty front pork knuckles cut to order for crispy pata, kare-kare, and humba.'
   },
   {
     id: 'FM-009', name: 'Fresh Pork Menudo Cut', category: 'Fresh Meat', unit: 'kg', price: 295.00, stock: 20, reorderLevel: 6,
-    image: 'images/products/pork-menudo-cut.png', batchNumber: 'B-FM-2612I', expirationDate: '2026-12-13',
+    image: 'images/products/pork-menudo-cut.jpg', batchNumber: 'B-FM-2612I', expirationDate: '2026-12-13',
     description: 'Uniformly diced pork loin and shoulder cubes pre-cut for quick menudo and bicol express.'
   },
   {
     id: 'FM-010', name: 'Fresh Pork Tenderloin (Lomo)', category: 'Fresh Meat', unit: 'kg', price: 360.00, stock: 14, reorderLevel: 5,
-    image: 'images/products/pork-tenderloin.png', batchNumber: 'B-FM-2612J', expirationDate: '2026-12-13',
+    image: 'images/products/pork-tenderloin.jpg', batchNumber: 'B-FM-2612J', expirationDate: '2026-12-13',
     description: 'Ultra-tender lean pork tenderloin medallions suited for sweet-and-sour pork and stir-fries.'
   },
   {
     id: 'FM-011', name: 'Fresh Pork Maskara (Face Cut)', category: 'Fresh Meat', unit: 'kg', price: 220.00, stock: 15, reorderLevel: 5,
-    image: 'images/products/pork-maskara.png', batchNumber: 'B-FM-2612K', expirationDate: '2026-12-12',
+    image: 'images/products/pork-maskara.jpg', batchNumber: 'B-FM-2612K', expirationDate: '2026-12-12',
     description: 'Cleaned and singed pork jowl and maskara cut prized for authentic sizzling Kapampangan sisig.'
   },
   {
     id: 'FM-012', name: 'Fresh Pork Ear (Tenga)', category: 'Fresh Meat', unit: 'kg', price: 230.00, stock: 4, reorderLevel: 5,
-    image: 'images/products/pork-tenga.png', batchNumber: 'B-FM-2612L', expirationDate: '2026-12-12',
+    image: 'images/products/pork-tenga.jpg', batchNumber: 'B-FM-2612L', expirationDate: '2026-12-12',
     description: 'Fresh cleaned pork ears ready for tokwa at baboy, sisig crunch, or street-style grilled skewers.'
   },
   {
     id: 'FM-013', name: 'Fresh Beef Bulalo (Shank with Marrow)', category: 'Fresh Meat', unit: 'kg', price: 420.00, stock: 19, reorderLevel: 6,
-    image: 'images/products/beef-bulalo.png', batchNumber: 'B-FM-2612M', expirationDate: '2026-12-14',
+    image: 'images/products/beef-bulalo.jpg', batchNumber: 'B-FM-2612M', expirationDate: '2026-12-14',
     description: 'Thick cross-cut beef shank with rich bone marrow for comforting Batangas-style bulalo soup.'
   },
   {
     id: 'FM-014', name: 'Fresh Beef Brisket (Kabilugan)', category: 'Fresh Meat', unit: 'kg', price: 440.00, stock: 16, reorderLevel: 5,
-    image: 'images/products/beef-brisket.png', batchNumber: 'B-FM-2612N', expirationDate: '2026-12-14',
+    image: 'images/products/beef-brisket.jpg', batchNumber: 'B-FM-2612N', expirationDate: '2026-12-14',
     description: 'Flavorful beef brisket ideal for pares, nilagang baka, and tender slow-braised kare-kare.'
   },
   {
     id: 'FM-015', name: 'Fresh Beef Giniling (Ground Beef)', category: 'Fresh Meat', unit: 'kg', price: 390.00, stock: 21, reorderLevel: 6,
-    image: 'images/products/beef-giniling.png', batchNumber: 'B-FM-2612O', expirationDate: '2026-12-12',
+    image: 'images/products/beef-giniling.jpg', batchNumber: 'B-FM-2612O', expirationDate: '2026-12-12',
     description: 'Freshly minced pure beef chuck great for Filipino spaghetti, burger patties, and tacos.'
   },
   {
     id: 'FM-016', name: 'Fresh Beef Tapa Slices', category: 'Fresh Meat', unit: 'kg', price: 460.00, stock: 15, reorderLevel: 5,
-    image: 'images/products/beef-tapa-fresh.png', batchNumber: 'B-FM-2612P', expirationDate: '2026-12-13',
+    image: 'images/products/beef-tapa-fresh.jpg', batchNumber: 'B-FM-2612P', expirationDate: '2026-12-13',
     description: 'Paper-thin sliced beef sirloin cuts ready for homemade garlic-soy beef tapa marinades.'
   },
   {
     id: 'FM-017', name: 'Fresh Beef Short Ribs (Kalbi Cut)', category: 'Fresh Meat', unit: 'kg', price: 490.00, stock: 11, reorderLevel: 4,
-    image: 'images/products/beef-short-ribs.png', batchNumber: 'B-FM-2612Q', expirationDate: '2026-12-14',
+    image: 'images/products/beef-short-ribs.jpg', batchNumber: 'B-FM-2612Q', expirationDate: '2026-12-14',
     description: 'Marbled bone-in beef short ribs cut across the bone for grilling or rich caldereta.'
   },
   {
     id: 'FM-018', name: 'Fresh Beef Oxtail (Buntot ng Baka)', category: 'Fresh Meat', unit: 'kg', price: 470.00, stock: 9, reorderLevel: 4,
-    image: 'images/products/beef-oxtail.png', batchNumber: 'B-FM-2612R', expirationDate: '2026-12-14',
+    image: 'images/products/beef-oxtail.jpg', batchNumber: 'B-FM-2612R', expirationDate: '2026-12-14',
     description: 'Meaty segmented beef oxtail rich in collagen for velvety peanut kare-kare and stews.'
   },
 
@@ -135,72 +135,72 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'FR-004', name: 'Frozen Pork Tocino', category: 'Frozen Meat', unit: 'pack', price: 165.00, stock: 34, reorderLevel: 8,
-    image: 'images/products/pork-tocino.png', batchNumber: 'B-FR-2611D', expirationDate: '2027-02-20',
+    image: 'images/products/pork-tocino.jpg', batchNumber: 'B-FR-2611D', expirationDate: '2027-02-20',
     description: 'Classic sweet-cured Philippine pork tocino (450g pack), breakfast-ready for tosilog meals.'
   },
   {
     id: 'FR-005', name: 'Frozen Pampanga Pork Longganisa', category: 'Frozen Meat', unit: 'pack', price: 175.00, stock: 28, reorderLevel: 8,
-    image: 'images/products/pork-longganisa.png', batchNumber: 'B-FR-2611E', expirationDate: '2027-02-15',
+    image: 'images/products/pork-longganisa.jpg', batchNumber: 'B-FR-2611E', expirationDate: '2027-02-15',
     description: 'Authentic sweet-garlicky Pampanga style pork longganisa links (500g pack).'
   },
   {
     id: 'FR-006', name: 'Frozen Beef Tapa (Marinated)', category: 'Frozen Meat', unit: 'pack', price: 240.00, stock: 20, reorderLevel: 6,
-    image: 'images/products/frozen-beef-tapa.png', batchNumber: 'B-FR-2611F', expirationDate: '2027-03-01',
+    image: 'images/products/frozen-beef-tapa.jpg', batchNumber: 'B-FR-2611F', expirationDate: '2027-03-01',
     description: 'Tender beef strips cured in soy, calamansi, garlic, and cracked pepper (450g pack).'
   },
   {
     id: 'FR-007', name: 'Frozen Pork Siomai (30 pcs)', category: 'Frozen Meat', unit: 'pack', price: 195.00, stock: 26, reorderLevel: 6,
-    image: 'images/products/pork-siomai.png', batchNumber: 'B-FR-2611G', expirationDate: '2027-03-10',
+    image: 'images/products/pork-siomai.jpg', batchNumber: 'B-FR-2611G', expirationDate: '2027-03-10',
     description: 'Savory Filipino-Chinese style pork and shrimp siomai dumplings, 30 pieces per pack.'
   },
   {
     id: 'FR-008', name: 'Frozen Hungarian Sausage', category: 'Frozen Meat', unit: 'pack', price: 260.00, stock: 19, reorderLevel: 5,
-    image: 'images/products/hungarian-sausage.png', batchNumber: 'B-FR-2611H', expirationDate: '2027-04-05',
+    image: 'images/products/hungarian-sausage.jpg', batchNumber: 'B-FR-2611H', expirationDate: '2027-04-05',
     description: 'Smoky spiced Hungarian pork sausages (500g pack) ideal for grilling and breakfast platters.'
   },
   {
     id: 'FR-009', name: 'Frozen Pork Sisig Pack', category: 'Frozen Meat', unit: 'pack', price: 190.00, stock: 22, reorderLevel: 6,
-    image: 'images/products/pork-sisig.png', batchNumber: 'B-FR-2611I', expirationDate: '2027-02-18',
+    image: 'images/products/pork-sisig.jpg', batchNumber: 'B-FR-2611I', expirationDate: '2027-02-18',
     description: 'Pre-chopped and seasoned pork maskara and belly sisig mix (400g pack) ready for sizzling plate.'
   },
   {
     id: 'FR-010', name: 'Frozen Pork Embutido', category: 'Frozen Meat', unit: 'pack', price: 170.00, stock: 17, reorderLevel: 5,
-    image: 'images/products/pork-embutido.png', batchNumber: 'B-FR-2611J', expirationDate: '2027-02-22',
+    image: 'images/products/pork-embutido.jpg', batchNumber: 'B-FR-2611J', expirationDate: '2027-02-22',
     description: 'Traditional Filipino pork meatloaf roll stuffed with egg, sausage, and sweet pickle relish.'
   },
   {
     id: 'FR-011', name: 'Frozen Smoked Bacon Strips', category: 'Frozen Meat', unit: 'pack', price: 225.00, stock: 24, reorderLevel: 6,
-    image: 'images/products/smoked-bacon.png', batchNumber: 'B-FR-2611K', expirationDate: '2027-04-12',
+    image: 'images/products/smoked-bacon.jpg', batchNumber: 'B-FR-2611K', expirationDate: '2027-04-12',
     description: 'Hickory-smoked sliced pork belly bacon strips (400g pack) for crisp breakfast and samgyup.'
   },
   {
     id: 'FR-012', name: 'Frozen Pork Tonkatsu Cutlets', category: 'Frozen Meat', unit: 'pack', price: 210.00, stock: 15, reorderLevel: 5,
-    image: 'images/products/pork-tonkatsu.png', batchNumber: 'B-FR-2611L', expirationDate: '2027-03-08',
+    image: 'images/products/pork-tonkatsu.jpg', batchNumber: 'B-FR-2611L', expirationDate: '2027-03-08',
     description: 'Panko-breaded pork loin cutlets (4 pcs per pack), freezer-to-fryer crispy perfection.'
   },
   {
     id: 'FR-013', name: 'Frozen Samgyupsal Pork Belly Slices', category: 'Frozen Meat', unit: 'pack', price: 235.00, stock: 30, reorderLevel: 8,
-    image: 'images/products/samgyupsal-pork.png', batchNumber: 'B-FR-2611M', expirationDate: '2027-03-20',
+    image: 'images/products/samgyupsal-pork.jpg', batchNumber: 'B-FR-2611M', expirationDate: '2027-03-20',
     description: 'Thinly shaved Korean-BBQ style pork belly strips (500g tray) for home samgyupsal.'
   },
   {
     id: 'FR-014', name: 'Frozen Beef Samgyupsal Slices', category: 'Frozen Meat', unit: 'pack', price: 285.00, stock: 16, reorderLevel: 5,
-    image: 'images/products/samgyupsal-beef.png', batchNumber: 'B-FR-2611N', expirationDate: '2027-03-20',
+    image: 'images/products/samgyupsal-beef.jpg', batchNumber: 'B-FR-2611N', expirationDate: '2027-03-20',
     description: 'Paper-thin marbled US-style beef shortplate rolls (500g tray) for tabletop grilling.'
   },
   {
     id: 'FR-015', name: 'Frozen Crispy Pata (Pre-Seasoned)', category: 'Frozen Meat', unit: 'pack', price: 450.00, stock: 10, reorderLevel: 4,
-    image: 'images/products/frozen-crispy-pata.png', batchNumber: 'B-FR-2611O', expirationDate: '2027-02-25',
+    image: 'images/products/frozen-crispy-pata.jpg', batchNumber: 'B-FR-2611O', expirationDate: '2027-02-25',
     description: 'Slow-simmered and air-dried whole pork leg marinated in bay leaf and peppercorn, ready to fry.'
   },
   {
     id: 'FR-016', name: 'Frozen Beef Corned Brisket', category: 'Frozen Meat', unit: 'kg', price: 410.00, stock: 12, reorderLevel: 4,
-    image: 'images/products/corned-beef-brisket.png', batchNumber: 'B-FR-2611P', expirationDate: '2027-04-01',
+    image: 'images/products/corned-beef-brisket.jpg', batchNumber: 'B-FR-2611P', expirationDate: '2027-04-01',
     description: 'Salt-cured savory beef brisket slab ready for shredding into gourmet corned beef hash.'
   },
   {
     id: 'FR-017', name: 'Frozen Pork Hamonado Roll', category: 'Frozen Meat', unit: 'kg', price: 340.00, stock: 3, reorderLevel: 4,
-    image: 'images/products/pork-hamonado.png', batchNumber: 'B-FR-2611Q', expirationDate: '2027-01-25',
+    image: 'images/products/pork-hamonado.jpg', batchNumber: 'B-FR-2611Q', expirationDate: '2027-01-25',
     description: 'Netted pork loin roast marinated in pineapple glaze for fiesta hamonado and holiday feasts.'
   },
 
@@ -222,62 +222,62 @@ const DEFAULT_PRODUCTS = [
   },
   {
     id: 'PL-004', name: 'Chicken Drumsticks', category: 'Poultry', unit: 'kg', price: 205.00, stock: 27, reorderLevel: 8,
-    image: 'images/products/chicken-drumsticks.png', batchNumber: 'B-PL-2612D', expirationDate: '2026-12-12',
+    image: 'images/products/chicken-drumsticks.jpg', batchNumber: 'B-PL-2612D', expirationDate: '2026-12-12',
     description: 'Plump, juicy chicken drumsticks loved for Filipino fried chicken, adobo, and curry.'
   },
   {
     id: 'PL-005', name: 'Chicken Leg Quarter', category: 'Poultry', unit: 'kg', price: 195.00, stock: 32, reorderLevel: 8,
-    image: 'images/products/chicken-leg-quarter.png', batchNumber: 'B-PL-2612E', expirationDate: '2026-12-12',
+    image: 'images/products/chicken-leg-quarter.jpg', batchNumber: 'B-PL-2612E', expirationDate: '2026-12-12',
     description: 'Generous chicken leg quarters ideal for Bacolod chicken inasal, BBQ, and oven roasting.'
   },
   {
     id: 'PL-006', name: 'Chicken Thigh Fillet (Boneless)', category: 'Poultry', unit: 'kg', price: 245.00, stock: 19, reorderLevel: 6,
-    image: 'images/products/chicken-thigh-fillet.png', batchNumber: 'B-PL-2612F', expirationDate: '2026-12-12',
+    image: 'images/products/chicken-thigh-fillet.jpg', batchNumber: 'B-PL-2612F', expirationDate: '2026-12-12',
     description: 'Succulent boneless chicken thigh fillets great for chicken teriyaki, karaage, and sisig.'
   },
   {
     id: 'PL-007', name: 'Chicken Liver (Atay ng Manok)', category: 'Poultry', unit: 'kg', price: 160.00, stock: 15, reorderLevel: 5,
-    image: 'images/products/chicken-liver.png', batchNumber: 'B-PL-2612G', expirationDate: '2026-12-11',
+    image: 'images/products/chicken-liver.jpg', batchNumber: 'B-PL-2612G', expirationDate: '2026-12-11',
     description: 'Fresh cleaned chicken livers essential for adobong atay at balun-balunan and pancit.'
   },
   {
     id: 'PL-008', name: 'Chicken Gizzard (Balun-balunan)', category: 'Poultry', unit: 'kg', price: 155.00, stock: 14, reorderLevel: 5,
-    image: 'images/products/chicken-gizzard.png', batchNumber: 'B-PL-2612H', expirationDate: '2026-12-11',
+    image: 'images/products/chicken-gizzard.jpg', batchNumber: 'B-PL-2612H', expirationDate: '2026-12-11',
     description: 'Thoroughly washed chicken gizzards ready for savory adobo, bopis, and grilled skewers.'
   },
   {
     id: 'PL-009', name: 'Chicken Feet (Adidas)', category: 'Poultry', unit: 'kg', price: 135.00, stock: 20, reorderLevel: 5,
-    image: 'images/products/chicken-feet.png', batchNumber: 'B-PL-2612I', expirationDate: '2026-12-11',
+    image: 'images/products/chicken-feet.jpg', batchNumber: 'B-PL-2612I', expirationDate: '2026-12-11',
     description: 'Cleaned and peeled chicken feet perfect for dim sum braised feet, adobo, or grilled adidas.'
   },
   {
     id: 'PL-010', name: 'Native Chicken (Manok Bisaya)', category: 'Poultry', unit: 'kg', price: 280.00, stock: 10, reorderLevel: 4,
-    image: 'images/products/native-chicken.png', batchNumber: 'B-PL-2612J', expirationDate: '2026-12-12',
+    image: 'images/products/native-chicken.jpg', batchNumber: 'B-PL-2612J', expirationDate: '2026-12-12',
     description: 'Free-range Philippine native chicken prized for rich broth in tinolang manok and binakol.'
   },
   {
     id: 'PL-011', name: 'Chicken Neck (Leeg ng Manok)', category: 'Poultry', unit: 'kg', price: 120.00, stock: 18, reorderLevel: 5,
-    image: 'images/products/chicken-neck.png', batchNumber: 'B-PL-2612K', expirationDate: '2026-12-11',
+    image: 'images/products/chicken-neck.jpg', batchNumber: 'B-PL-2612K', expirationDate: '2026-12-11',
     description: 'Skinless fresh chicken necks ideal for crispy deep-fried pulutan and savory stock broths.'
   },
   {
     id: 'PL-012', name: 'Marinated Chicken Inasal Cut', category: 'Poultry', unit: 'pack', price: 220.00, stock: 25, reorderLevel: 6,
-    image: 'images/products/chicken-inasal.png', batchNumber: 'B-PL-2612L', expirationDate: '2026-12-20',
+    image: 'images/products/chicken-inasal.jpg', batchNumber: 'B-PL-2612L', expirationDate: '2026-12-20',
     description: 'Bacolod-style lemongrass, calamansi, and annatto marinated chicken leg quarters (2 pcs pack).'
   },
   {
     id: 'PL-013', name: 'Frozen Chicken Nuggets (500g)', category: 'Poultry', unit: 'pack', price: 160.00, stock: 28, reorderLevel: 6,
-    image: 'images/products/chicken-nuggets.png', batchNumber: 'B-PL-2611M', expirationDate: '2027-04-15',
+    image: 'images/products/chicken-nuggets.jpg', batchNumber: 'B-PL-2611M', expirationDate: '2027-04-15',
     description: 'Golden-breaded pure chicken breast nuggets (500g pack), kid-friendly baon favorite.'
   },
   {
     id: 'PL-014', name: 'Frozen Chicken Tocino', category: 'Poultry', unit: 'pack', price: 155.00, stock: 21, reorderLevel: 6,
-    image: 'images/products/chicken-tocino.png', batchNumber: 'B-PL-2611N', expirationDate: '2027-03-12',
+    image: 'images/products/chicken-tocino.jpg', batchNumber: 'B-PL-2611N', expirationDate: '2027-03-12',
     description: 'Sweet and tender boneless chicken thigh tocino slices (450g pack), lighter breakfast option.'
   },
   {
     id: 'PL-015', name: 'Whole Dressed Duck (Pato)', category: 'Poultry', unit: 'kg', price: 330.00, stock: 8, reorderLevel: 3,
-    image: 'images/products/whole-duck.png', batchNumber: 'B-PL-2612O', expirationDate: '2026-12-14',
+    image: 'images/products/whole-duck.jpg', batchNumber: 'B-PL-2612O', expirationDate: '2026-12-14',
     description: 'Clean whole dressed Philippine duck suitable for kalderetang pato, adobo, or crispy roast.'
   }
 ];

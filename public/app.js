@@ -25,7 +25,7 @@ window.MeatHubApp = (() => {
     async init() {
       await window.MeatHubApi.detectBackend();
       const token = window.MeatHubApi.getToken();
-      if (window.MeatHubApi.isBackendMode && token) {
+      if (window.MeatHubApi.isBackendMode && window.MeatHubApi.isDbConnected && token) {
         try {
           const res = await window.MeatHubApi.request('/api/bootstrap', 'GET');
           this.session = res.user;
@@ -316,9 +316,11 @@ window.MeatHubApp = (() => {
               ${!isReg ? `
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
                   <h2 style="margin:0; font-size:26px; font-weight:800;">Welcome Back</h2>
-                  <span class="badge ${window.MeatHubApi.isBackendMode ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isBackendMode ? 'TiDB Cloud Live' : 'Local Preview'}</span>
+                  <span class="badge ${window.MeatHubApi.isDbConnected ? 'badge-green' : (window.MeatHubApi.isBackendMode ? 'badge-red' : 'badge-amber')}">${window.MeatHubApi.isDbConnected ? 'TiDB Cloud Live' : (window.MeatHubApi.isBackendMode ? 'DB Not Connected' : 'Local Preview')}</span>
                 </div>
                 <p class="text-muted" style="margin:0 0 18px; font-size:13.5px;">Sign in to access your MeatHub Enterprise account.</p>
+
+                ${window.MeatHubApi.isBackendMode && !window.MeatHubApi.isDbConnected ? `<div style="background:var(--mh-amber-bg); color:var(--mh-amber); padding:10px 12px; border-radius:9px; font-size:12px; font-weight:600; margin-bottom:14px;">${esc(window.MeatHubApi.healthError || 'TiDB Cloud environment variables are not configured on the server.')}</div>` : ''}
 
                 <div class="role-tabs">
                   ${['Admin', 'Staff / Manager', 'Customer'].map((role) => `

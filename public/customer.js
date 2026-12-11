@@ -242,16 +242,16 @@ window.MeatHubCustomer = (() => {
                 const step = prod.unit === 'kg' ? 0.5 : 1;
                 return `
                   <tr>
-                    <td>
+                    <td style="min-width:210px;">
                       <div style="display:flex; align-items:center; gap:12px;">
-                        <img src="${esc(prod.image)}" alt="${esc(prod.name)}" width="56" height="44" style="border-radius:8px; object-fit:cover;">
+                        <img src="${esc(prod.image)}" alt="${esc(prod.name)}" width="56" height="44" style="border-radius:8px; object-fit:cover; flex-shrink:0;">
                         <div>
                           <div class="fw-700">${esc(prod.name)}</div>
                           <small class="text-muted">${esc(prod.category)} · Max ${prod.stock} ${esc(prod.unit)}</small>
                         </div>
                       </div>
                     </td>
-                    <td>${formatPeso(item.price)} / ${esc(prod.unit)}</td>
+                    <td style="white-space:nowrap;">${formatPeso(item.price)} / ${esc(prod.unit)}</td>
                     <td>
                       <div style="display:flex; align-items:center; gap:6px;">
                         <button type="button" class="btn btn-sm btn-outline" onclick="MeatHubCustomer.adjustCartQty('${esc(item.productId)}', ${-step})">−</button>
@@ -335,11 +335,15 @@ window.MeatHubCustomer = (() => {
             <label class="form-label">${fulfillment === 'Delivery' ? 'Delivery Address' : 'Pickup Branch / Notes'}</label>
             <textarea id="coAddress" class="form-control" rows="2" required>${esc(fulfillment === 'Delivery' ? (cust.address || '') : ('Store Pickup — ' + app.state.settings.address))}</textarea>
           </div>
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group">
             <label class="form-label">Payment Option</label>
             <select id="coPayment" class="form-control" onchange="MeatHubCustomer.setCheckoutPayment(this.value)">
               ${paymentOpts.map((pm) => `<option value="${esc(pm)}" ${paymentMethod === pm ? 'selected' : ''}>${esc(pm)}</option>`).join('')}
             </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Payment / Transaction Reference (Optional for GCash / Maya)</label>
+            <input type="text" id="coTxRef" class="form-control" maxlength="120" placeholder="e.g., GCASH-902184712 (do not enter card PINs/passwords)">
           </div>
         </div>
 
@@ -557,6 +561,7 @@ window.MeatHubCustomer = (() => {
       const address = document.getElementById('coAddress').value.trim();
       const fulfillment = app.ui.checkoutFulfillment || 'Delivery';
       const paymentMethod = document.getElementById('coPayment').value;
+      const transactionReference = (document.getElementById('coTxRef')?.value || '').trim();
 
       if (!fullName || !contact || !address) {
         return app.toast('Please complete all required checkout fields.', 'error');
@@ -586,6 +591,7 @@ window.MeatHubCustomer = (() => {
             fulfillment,
             address,
             paymentMethod,
+            transactionReference,
             items: app.cart.map((c) => ({ productId: c.productId, qty: c.qty }))
           });
           createdOrder = res.order;

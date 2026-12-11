@@ -64,7 +64,8 @@ const SCHEMA_STATEMENTS = [
     name VARCHAR(80) NOT NULL UNIQUE,
     description VARCHAR(255) NOT NULL,
     status VARCHAR(32) NOT NULL DEFAULT 'Active',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS products (
     id VARCHAR(32) PRIMARY KEY,
@@ -79,7 +80,9 @@ const SCHEMA_STATEMENTS = [
     batch_number VARCHAR(64) DEFAULT '',
     expiration_date VARCHAR(32) DEFAULT '',
     status VARCHAR(32) NOT NULL DEFAULT 'In Stock',
-    updated_at VARCHAR(32) NOT NULL
+    updated_at VARCHAR(32) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS staff_accounts (
     id VARCHAR(32) PRIMARY KEY,
@@ -102,7 +105,8 @@ const SCHEMA_STATEMENTS = [
     contact VARCHAR(50) NOT NULL DEFAULT '',
     address VARCHAR(255) NOT NULL DEFAULT '',
     status VARCHAR(32) NOT NULL DEFAULT 'Active',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS orders (
     id VARCHAR(40) PRIMARY KEY,
@@ -120,7 +124,8 @@ const SCHEMA_STATEMENTS = [
     total_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     stock_deducted TINYINT(1) NOT NULL DEFAULT 0,
     timeline_json TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS order_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -139,10 +144,12 @@ const SCHEMA_STATEMENTS = [
     customer_name VARCHAR(120) NOT NULL,
     tx_date VARCHAR(32) NOT NULL,
     payment_method VARCHAR(48) NOT NULL,
+    transaction_reference VARCHAR(120) NOT NULL DEFAULT '',
     subtotal DECIMAL(10,2) NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,
     payment_status VARCHAR(32) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS stock_movements (
     id VARCHAR(40) PRIMARY KEY,
@@ -164,6 +171,29 @@ const SCHEMA_STATEMENTS = [
     role VARCHAR(32) NOT NULL,
     action_type VARCHAR(32) NOT NULL DEFAULT 'Login',
     logged_in_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS integration_clients (
+    id VARCHAR(40) PRIMARY KEY,
+    client_name VARCHAR(120) NOT NULL,
+    contact_email VARCHAR(120) NOT NULL DEFAULT '',
+    token_prefix VARCHAR(24) NOT NULL DEFAULT '',
+    token_hash VARCHAR(128) NOT NULL,
+    allowed_scopes_json TEXT NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'Pending Approval',
+    notes VARCHAR(255) NOT NULL DEFAULT '',
+    approved_by VARCHAR(120) DEFAULT '',
+    approved_at VARCHAR(40) DEFAULT '',
+    last_used_at VARCHAR(40) DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS sync_deletions (
+    id VARCHAR(48) PRIMARY KEY,
+    entity_type VARCHAR(40) NOT NULL,
+    record_id VARCHAR(48) NOT NULL,
+    deleted_by VARCHAR(120) NOT NULL DEFAULT 'System',
+    deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_sync_del_entity_time (entity_type, deleted_at)
   )`,
   `CREATE OR REPLACE VIEW users AS
    SELECT id, full_name, username, email, role, status, 'staff_accounts' AS account_table, created_at FROM staff_accounts
@@ -307,6 +337,32 @@ async function ensureInitialized() {
       for (const stmt of SCHEMA_STATEMENTS) {
         await db.query(stmt);
       }
+      const [refCol] = await db.query(
+        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'transactions' AND COLUMN_NAME = 'transaction_reference'`,
+        [dbName]
+      );
+      if (refCol.length === 0) {
+        await db.query(`ALTER TABLE transactions ADD COLUMN transaction_reference VARCHAR(120) NOT NULL DEFAULT ''`);
+      }
+      const migrations = [
+        ['categories', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
+        ['products', 'created_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP'],
+        ['products', 'synced_updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
+        ['customers', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
+        ['orders', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
+        ['transactions', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP']
+      ];
+      for (const [tbl, col, ddl] of migrations) {
+        const [colRows] = await db.query(
+          `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+          [dbName, tbl, col]
+        );
+        if (colRows.length === 0) {
+          await db.query(`ALTER TABLE \`${tbl}\` ADD COLUMN \`${col}\` ${ddl}`);
+        }
+      }
+      await db.query(`UPDATE products SET image = REPLACE(image, '.png', '.jpg') WHERE image LIKE 'images/products/%.png'`);
       await seedIfNeeded(db);
       return db;
     })().catch((err) => {
@@ -407,6 +463,7 @@ async function getBootstrapData(user) {
       customerName: t.customer_name,
       date: t.tx_date,
       paymentMethod: t.payment_method,
+      transactionReference: t.transaction_reference || '',
       subtotal: Number(t.subtotal),
       totalAmount: Number(t.total_amount),
       paymentStatus: t.payment_status
@@ -485,6 +542,14 @@ async function attachOrderItems(db, ordRows) {
   }));
 }
 
+async function recordDeletion(db, entityType, recordId, deletedBy = 'System') {
+  const id = `DEL-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  await db.query(
+    'INSERT INTO sync_deletions (id, entity_type, record_id, deleted_by) VALUES (?, ?, ?, ?)',
+    [id, entityType, String(recordId), String(deletedBy)]
+  );
+}
+
 module.exports = {
   isDbConfigured,
   getPool,
@@ -494,5 +559,6 @@ module.exports = {
   mapProductRow,
   mapCustomerRow,
   mapStaffRow,
-  attachOrderItems
+  attachOrderItems,
+  recordDeletion
 };

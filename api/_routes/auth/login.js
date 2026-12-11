@@ -1,13 +1,16 @@
-const { ensureInitialized } = require('../../_lib/db');
+const { isDbConfigured, ensureInitialized } = require('../../_lib/db');
 const { verifyPassword, hashPassword, signToken } = require('../../_lib/auth');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!isDbConfigured()) {
+    return res.status(503).json({ error: 'TiDB Cloud database is not configured on this server.' });
+  }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const identifier = String(body.identifier || '').trim();
+    const identifier = String(body.identifier || '').trim().slice(0, 120);
     const password = String(body.password || '');
     const role = String(body.role || '').trim();
 

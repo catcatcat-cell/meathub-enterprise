@@ -1,40 +1,45 @@
 /**
- * MeatHub Enterprise – Dual-Mode API Client
- * Uses real Node/Vercel + TiDB Cloud REST API when backend is reachable,
- * and falls back cleanly to localStorage mode when opened directly as a static preview.
+ * MeatHub Enterprise – Strict TiDB Cloud API Client
+ * Always uses real Node/Vercel + TiDB Cloud REST API over HTTP/HTTPS (no silent localStorage database fallback).
+ * Only allows offline preview when opened directly as a local file:// URL without a server.
  */
 
 window.MeatHubApi = (() => {
   const TOKEN_KEY = 'meathub_enterprise_token';
-  let backendAvailable = null; // null = unknown, true = online backend, false = offline local demo
+  let dbConnected = false;
+  let healthError = '';
 
   function getToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+    try { return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
   }
 
   function setToken(token) {
     try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
+      if (token) {
+        sessionStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(TOKEN_KEY, token);
+      } else {
+        sessionStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(TOKEN_KEY);
+      }
     } catch { /* ignore */ }
   }
 
   async function detectBackend() {
     if (window.location.protocol === 'file:') {
-      backendAvailable = false;
+      dbConnected = false;
+      healthError = 'Opened offline via file://';
       return false;
     }
     try {
       const res = await fetch('/api/health', { cache: 'no-store' });
-      if (!res.ok) {
-        backendAvailable = false;
-        return false;
-      }
-      const json = await res.json();
-      backendAvailable = Boolean(json && json.ok && json.db);
-      return backendAvailable;
-    } catch {
-      backendAvailable = false;
+      const json = await res.json().catch(() => ({}));
+      dbConnected = Boolean(res.ok && json && json.ok && json.db);
+      healthError = dbConnected ? '' : (json.error || `TiDB Cloud unavailable (${res.status})`);
+      return dbConnected;
+    } catch (err) {
+      dbConnected = false;
+      healthError = err.message || 'Could not reach backend API.';
       return false;
     }
   }
@@ -57,7 +62,9 @@ window.MeatHubApi = (() => {
   }
 
   return {
-    get isBackendMode() { return backendAvailable === true; },
+    get isBackendMode() { return window.location.protocol !== 'file:'; },
+    get isDbConnected() { return dbConnected; },
+    get healthError() { return healthError; },
     detectBackend,
     getToken,
     setToken,

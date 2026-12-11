@@ -22,10 +22,11 @@ module.exports = async function handler(req, res) {
 
     const clientRequestId = String(body.clientRequestId || '').trim() || `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const items = Array.isArray(body.items) ? body.items : [];
-    const fulfillment = String(body.fulfillment || 'Delivery').trim();
-    const paymentMethod = String(body.paymentMethod || 'Cash').trim();
-    const address = String(body.address || '').trim();
-    const customerName = String(body.customerName || user.fullName).trim();
+    const fulfillment = ['Delivery', 'Store Pickup'].includes(body.fulfillment) ? body.fulfillment : 'Delivery';
+    const paymentMethod = String(body.paymentMethod || 'Cash').trim().slice(0, 48);
+    const transactionReference = String(body.transactionReference || '').trim().slice(0, 120);
+    const address = String(body.address || '').trim().slice(0, 255);
+    const customerName = String(body.customerName || user.fullName).trim().slice(0, 120);
     const customerId = user.role === 'Customer' ? user.id : String(body.customerId || user.id).trim();
 
     if (!items.length || !address) {
@@ -35,6 +36,13 @@ module.exports = async function handler(req, res) {
     const conn = await db.getConnection();
     try {
       await conn.beginTransaction();
+
+      if (user.role === 'Customer') {
+        const [custRows] = await conn.query('SELECT id, status FROM customers WHERE id = ? LIMIT 1', [customerId]);
+        if (!custRows.length || custRows[0].status !== 'Active') {
+          throw new Error('Customer account is not active or not found in TiDB Cloud.');
+        }
+      }
 
       // Prevent duplicate submissions
       const [dup] = await conn.query('SELECT * FROM orders WHERE client_request_id = ? LIMIT 1', [clientRequestId]);
@@ -81,9 +89,11 @@ module.exports = async function handler(req, res) {
       subtotal = Number(subtotal.toFixed(2));
       const totalAmount = Number((subtotal + deliveryFee).toFixed(2));
       const now = new Date();
+      const year = now.getFullYear();
       const orderDate = now.toISOString().slice(0, 10);
       const stamp = now.toISOString().slice(0, 16).replace('T', ' ');
-      const orderId = `ORD-2026-${Date.now().toString().slice(-5)}`;
+      const randSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const orderId = `ORD-${year}-${Date.now().toString(36).toUpperCase().slice(-5)}${randSuffix}`;
       const paymentStatus = ['GCash', 'Maya', 'Bank Transfer'].includes(paymentMethod) ? 'Paid' : 'Unpaid';
       const orderStatus = 'Pending';
       const deductImmediately = settings.deductStockOn === 'Pending';
@@ -113,11 +123,11 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      const txId = `TXN-2026-${Date.now().toString().slice(-5)}`;
+      const txId = `TXN-${year}-${Date.now().toString(36).toUpperCase().slice(-5)}${randSuffix}`;
       await conn.query(
-        `INSERT INTO transactions (id, order_id, customer_name, tx_date, payment_method, subtotal, total_amount, payment_status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [txId, orderId, customerName, orderDate, paymentMethod, subtotal, totalAmount, paymentStatus]
+        `INSERT INTO transactions (id, order_id, customer_name, tx_date, payment_method, transaction_reference, subtotal, total_amount, payment_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [txId, orderId, customerName, orderDate, paymentMethod, transactionReference, subtotal, totalAmount, paymentStatus]
       );
 
       await conn.commit();

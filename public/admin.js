@@ -70,7 +70,7 @@ window.MeatHubAdmin = (() => {
               <div class="text-muted" style="font-size:12px;">${esc(app.state.settings.businessName)} · ${esc(app.state.settings.address)}</div>
             </div>
             <div style="display:flex; align-items:center; gap:14px;">
-              <span class="badge ${window.MeatHubApi.isBackendMode ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isBackendMode ? 'TiDB Cloud Connected' : 'Local Preview Mode'}</span>
+              <span class="badge ${window.MeatHubApi.isDbConnected ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isDbConnected ? 'TiDB Cloud Connected' : 'Database Offline'}</span>
               <span class="badge badge-maroon">${esc(roleBadge)}</span>
               <div style="text-align:right;">
                 <div style="font-size:13px; font-weight:700;">${esc(app.session.fullName)}</div>
@@ -658,7 +658,7 @@ window.MeatHubAdmin = (() => {
       <div class="table-wrap">
         <table class="mh-table">
           <thead>
-            <tr><th>Transaction ID</th><th>Order ID</th><th>Customer</th><th>Transaction Date</th><th>Payment Method</th><th>Subtotal</th><th>Total Amount</th><th>Payment Status</th><th>Actions</th></tr>
+            <tr><th>Transaction ID</th><th>Order ID</th><th>Customer</th><th>Transaction Date</th><th>Payment Method</th><th>Reference</th><th>Subtotal</th><th>Total Amount</th><th>Payment Status</th><th>Actions</th></tr>
           </thead>
           <tbody>
             ${list.map((t) => `
@@ -668,6 +668,7 @@ window.MeatHubAdmin = (() => {
                 <td>${esc(t.customerName)}</td>
                 <td>${esc(t.date)}</td>
                 <td>${esc(t.paymentMethod)}</td>
+                <td>${esc(t.transactionReference || '—')}</td>
                 <td>${formatPeso(t.subtotal)}</td>
                 <td class="fw-700 text-maroon">${formatPeso(t.totalAmount)}</td>
                 <td>${badgeHtml(t.paymentStatus)}</td>
@@ -941,12 +942,29 @@ window.MeatHubAdmin = (() => {
         </div>
       </form>
 
-      <form onsubmit="MeatHubAdmin.changePassword(event)" class="card" style="max-width:520px;">
-        <h3 style="margin:0 0 14px;">Password Settings</h3>
-        <div class="form-group"><label class="form-label">Current Password</label><input type="password" id="pwCurrent" class="form-control" required></div>
-        <div class="form-group"><label class="form-label">New Password</label><input type="password" id="pwNew" class="form-control" required></div>
-        <button type="submit" class="btn btn-outline-maroon">Update Password</button>
-      </form>
+      <div class="grid-2" style="align-items:start;">
+        <form onsubmit="MeatHubAdmin.changePassword(event)" class="card">
+          <h3 style="margin:0 0 14px;">Password Settings</h3>
+          <div class="form-group"><label class="form-label">Current Password</label><input type="password" id="pwCurrent" class="form-control" required></div>
+          <div class="form-group"><label class="form-label">New Password</label><input type="password" id="pwNew" class="form-control" required></div>
+          <button type="submit" class="btn btn-outline-maroon">Update Password</button>
+        </form>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">Read-Only Integration API</h3>
+              <small class="text-muted">Manage approved external BI read-only API tokens (e.g., JO Company BI System)</small>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="MeatHubAdmin.openIntegrationModal()">Manage Tokens</button>
+          </div>
+          <div style="font-size:12.5px; color:var(--mh-muted); line-height:1.5;">
+            <div><strong>API Docs:</strong> <code>/api/integration/v1/docs</code></div>
+            <div><strong>Permitted Mode:</strong> Strictly Read-Only (<code>GET</code> only)</div>
+            <div><strong>Approval:</strong> Only tokens marked <strong>Approved</strong> by an Administrator can query permitted scopes.</div>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -1354,6 +1372,7 @@ window.MeatHubAdmin = (() => {
                 <option>Cash</option><option>GCash</option><option>Maya</option><option>Bank Transfer</option>
               </select>
             </div>
+            <div class="form-group"><label class="form-label">Transaction Reference (Optional)</label><input id="txRef" class="form-control" maxlength="120" placeholder="e.g., GCASH-123456"></div>
             <div class="form-group"><label class="form-label">Total Amount (₱)</label><input type="number" step="0.01" id="txAmt" class="form-control" required></div>
           </form>
         `,
@@ -1370,6 +1389,7 @@ window.MeatHubAdmin = (() => {
         customerName: document.getElementById('txCust').value.trim(),
         orderId: document.getElementById('txOrdId').value.trim(),
         paymentMethod: document.getElementById('txPm').value,
+        transactionReference: (document.getElementById('txRef')?.value || '').trim(),
         subtotal: amt,
         totalAmount: amt,
         paymentStatus: 'Paid',
@@ -1403,6 +1423,7 @@ window.MeatHubAdmin = (() => {
             <div><strong>Order ID:</strong> ${esc(t.orderId)}</div>
             <div><strong>Customer:</strong> ${esc(t.customerName)}</div>
             <div><strong>Date:</strong> ${esc(t.date)} · <strong>Method:</strong> ${esc(t.paymentMethod)}</div>
+            ${t.transactionReference ? `<div><strong>Transaction Reference:</strong> ${esc(t.transactionReference)}</div>` : ''}
             <div><strong>Status:</strong> ${badgeHtml(t.paymentStatus)}</div>
           </div>
           ${o ? `<div class="table-wrap"><table class="mh-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${o.items.map((it) => `<tr><td>${esc(it.name)}</td><td>${it.qty} ${esc(it.unit)}</td><td>${formatPeso(it.unitPrice)}</td><td>${formatPeso(it.qty * it.unitPrice)}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -1684,6 +1705,108 @@ window.MeatHubAdmin = (() => {
         document.getElementById('pwCurrent').value = '';
         document.getElementById('pwNew').value = '';
         app.toast('Password updated successfully.', 'success');
+      } catch (err) {
+        app.toast(err.message, 'error');
+      }
+    },
+    async openIntegrationModal() {
+      const app = window.MeatHubApp;
+      try {
+        const res = await window.MeatHubApi.request('/api/integration/clients', 'GET');
+        const clients = res.clients || [];
+        const scopes = res.availableScopes || ['products', 'categories', 'inventory', 'customers', 'staff', 'orders', 'transactions', 'payments'];
+
+        app.openModal(
+          'Read-Only Integration API Tokens',
+          `
+            <div class="table-wrap" style="margin-bottom:16px;">
+              <table class="mh-table">
+                <thead><tr><th>Client</th><th>Token Prefix</th><th>Permitted Scopes</th><th>Status</th><th>Last Used</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${clients.map((c) => `
+                    <tr>
+                      <td><strong>${esc(c.clientName)}</strong><div class="text-muted" style="font-size:11px;">${esc(c.contactEmail)}</div></td>
+                      <td><code>${esc(c.tokenPrefix)}...</code></td>
+                      <td style="font-size:11.5px;">${esc((c.allowedScopes || []).join(', '))}</td>
+                      <td>${badgeHtml(c.status === 'Approved' ? 'Active' : c.status === 'Revoked' ? 'Inactive' : 'Pending')} ${esc(c.status)}</td>
+                      <td style="font-size:11.5px;">${esc(c.lastUsedAt || 'Never')}</td>
+                      <td>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                          ${c.status !== 'Approved' ? `<button type="button" class="btn btn-sm btn-success" onclick="MeatHubAdmin.updateIntegrationClient('${esc(c.id)}', 'Approved')">Approve</button>` : ''}
+                          ${c.status === 'Approved' ? `<button type="button" class="btn btn-sm btn-danger" onclick="MeatHubAdmin.updateIntegrationClient('${esc(c.id)}', 'Revoked')">Revoke</button>` : ''}
+                          <button type="button" class="btn btn-sm btn-outline" onclick="MeatHubAdmin.updateIntegrationClient('${esc(c.id)}', '${esc(c.status)}', true)">Rotate Key</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="6">No integration clients created yet.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+
+            <form id="intCreateForm" onsubmit="MeatHubAdmin.createIntegrationClient(event)" style="border-top:1px solid var(--mh-border); padding-top:14px;">
+              <h4 style="margin:0 0 10px;">Issue New Read-Only Integration Token</h4>
+              <div class="grid-2">
+                <div class="form-group"><label class="form-label">Client / System Name</label><input id="intName" class="form-control" value="JO Company BI System" required></div>
+                <div class="form-group"><label class="form-label">Technical Contact Email</label><input id="intEmail" class="form-control" placeholder="bi-integration@jocompany.ph"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Permitted Read-Only Data Scopes</label>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px;">
+                  ${scopes.map((sc) => `<label><input type="checkbox" name="intScope" value="${esc(sc)}" checked> ${esc(sc)}</label>`).join('')}
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Create &amp; Approve Read-Only Token</button>
+            </form>
+          `,
+          `<button type="button" class="btn btn-outline" onclick="MeatHubApp.closeModal()">Close</button>`,
+          'modal-lg'
+        );
+      } catch (err) {
+        app.toast(err.message, 'error');
+      }
+    },
+    async createIntegrationClient(e) {
+      e.preventDefault();
+      const app = window.MeatHubApp;
+      const clientName = document.getElementById('intName').value.trim();
+      const contactEmail = document.getElementById('intEmail').value.trim();
+      const allowedScopes = Array.from(document.querySelectorAll('input[name="intScope"]:checked')).map((el) => el.value);
+      try {
+        const res = await window.MeatHubApi.request('/api/integration/clients', 'POST', {
+          clientName,
+          contactEmail,
+          allowedScopes,
+          approveNow: true
+        });
+        app.openModal(
+          'Integration Token Created (Copy Now)',
+          `
+            <p style="margin:0 0 10px; font-size:13.5px;">Store this read-only Bearer token securely. For security, MeatHub Enterprise stores only its SHA-256 hash and will not show the full token again:</p>
+            <pre style="background:#111827; color:#F9FAFB; padding:12px; border-radius:8px; overflow-x:auto; font-size:12.5px;">${esc(res.rawApiToken)}</pre>
+            <div style="font-size:12.5px;" class="text-muted">Permitted Scopes: ${esc((res.client.allowedScopes || []).join(', '))}</div>
+          `,
+          `<button type="button" class="btn btn-primary" onclick="MeatHubAdmin.openIntegrationModal()">Back to Integration Clients</button>`,
+          'modal-sm'
+        );
+      } catch (err) {
+        app.toast(err.message, 'error');
+      }
+    },
+    async updateIntegrationClient(id, status, rotateToken = false) {
+      const app = window.MeatHubApp;
+      try {
+        const res = await window.MeatHubApi.request('/api/integration/clients', 'PATCH', { id, status, rotateToken });
+        if (res.rawApiToken) {
+          app.openModal(
+            'New Rotated API Token',
+            `<p style="margin:0 0 10px; font-size:13.5px;">Copy this rotated read-only token now:</p><pre style="background:#111827; color:#F9FAFB; padding:12px; border-radius:8px; overflow-x:auto; font-size:12.5px;">${esc(res.rawApiToken)}</pre>`,
+            `<button type="button" class="btn btn-primary" onclick="MeatHubAdmin.openIntegrationModal()">Back to Integration Clients</button>`,
+            'modal-sm'
+          );
+        } else {
+          app.toast(`Integration client updated to ${status}.`, 'success');
+          this.openIntegrationModal();
+        }
       } catch (err) {
         app.toast(err.message, 'error');
       }
