@@ -314,10 +314,7 @@ window.MeatHubApp = (() => {
           <div class="login-right">
             <div class="login-card">
               ${!isReg ? `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                  <h2 style="margin:0; font-size:26px; font-weight:800;">Welcome Back</h2>
-                  <span class="badge ${window.MeatHubApi.isDbConnected ? 'badge-green' : (window.MeatHubApi.isBackendMode ? 'badge-red' : 'badge-amber')}">${window.MeatHubApi.isDbConnected ? 'TiDB Cloud Live' : (window.MeatHubApi.isBackendMode ? 'DB Not Connected' : 'Local Preview')}</span>
-                </div>
+                <h2 style="margin:0 0 6px; font-size:26px; font-weight:800;">Welcome Back</h2>
                 <p class="text-muted" style="margin:0 0 18px; font-size:13.5px;">Sign in to access your MeatHub Enterprise account.</p>
 
                 ${window.MeatHubApi.isBackendMode && !window.MeatHubApi.isDbConnected ? `<div style="background:var(--mh-amber-bg); color:var(--mh-amber); padding:10px 12px; border-radius:9px; font-size:12px; font-weight:600; margin-bottom:14px;">${esc(window.MeatHubApi.healthError || 'TiDB Cloud environment variables are not configured on the server.')}</div>` : ''}

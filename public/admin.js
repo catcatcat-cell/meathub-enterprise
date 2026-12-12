@@ -70,7 +70,6 @@ window.MeatHubAdmin = (() => {
               <div class="text-muted" style="font-size:12px;">${esc(app.state.settings.businessName)} · ${esc(app.state.settings.address)}</div>
             </div>
             <div style="display:flex; align-items:center; gap:14px;">
-              <span class="badge ${window.MeatHubApi.isDbConnected ? 'badge-green' : 'badge-amber'}">${window.MeatHubApi.isDbConnected ? 'TiDB Cloud Connected' : 'Database Offline'}</span>
               <span class="badge badge-maroon">${esc(roleBadge)}</span>
               <div style="text-align:right;">
                 <div style="font-size:13px; font-weight:700;">${esc(app.session.fullName)}</div>
