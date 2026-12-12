@@ -334,6 +334,12 @@ window.MeatHubCustomer = (() => {
           <div class="form-group">
             <label class="form-label">${fulfillment === 'Delivery' ? 'Delivery Address' : 'Pickup Branch / Notes'}</label>
             <textarea id="coAddress" class="form-control" rows="2" required>${esc(fulfillment === 'Delivery' ? (cust.address || '') : ('Store Pickup — ' + app.state.settings.address))}</textarea>
+            ${fulfillment === 'Delivery' && cust.regionName ? `
+              <div class="address-preview" style="margin-top:8px;">
+                <strong>Saved Location:</strong>
+                <span>${esc([cust.streetAddress, cust.barangayName, cust.cityName, cust.provinceName, cust.regionName].filter(Boolean).join(' · '))}</span>
+              </div>
+            ` : ''}
           </div>
           <div class="form-group">
             <label class="form-label">Payment Option</label>
@@ -427,10 +433,10 @@ window.MeatHubCustomer = (() => {
   function renderAccount(app) {
     const cust = app.state.customers.find((c) => c.id === app.session.customerId) || {};
     return `
-      <div class="card" style="max-width:620px;">
+      <div class="card" style="max-width:680px;">
         <h2 style="margin:0 0 6px; font-size:22px; font-weight:800;">My Customer Account</h2>
         <p class="text-muted" style="margin:0 0 18px; font-size:13px;">Manage your MeatHub Enterprise delivery details and contact profile.</p>
-        <form onsubmit="MeatHubCustomer.saveAccount(event)">
+        <form onsubmit="MeatHubCustomer.saveAccount(event)" novalidate>
           <div class="form-group">
             <label class="form-label">Full Name</label>
             <input type="text" id="accName" class="form-control" value="${esc(cust.fullName || app.session.fullName)}" required>
@@ -443,11 +449,9 @@ window.MeatHubCustomer = (() => {
             <label class="form-label">Contact Number</label>
             <input type="text" id="accContact" class="form-control" value="${esc(cust.contact || '')}" required>
           </div>
-          <div class="form-group">
-            <label class="form-label">Default Delivery Address</label>
-            <textarea id="accAddress" class="form-control" rows="2" required>${esc(cust.address || '')}</textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Save Account Changes</button>
+          ${cust.address && !cust.regionCode ? `<div class="address-preview" style="margin-bottom:10px;"><strong>Current Saved Address:</strong> <span>${esc(cust.address)}</span></div>` : ''}
+          ${window.MeatHubPsgc.renderFieldsHtml('account')}
+          <button type="submit" class="btn btn-primary" style="margin-top:16px;">Save Account Changes</button>
         </form>
       </div>
     `;
@@ -736,12 +740,26 @@ window.MeatHubCustomer = (() => {
     async saveAccount(e) {
       e.preventDefault();
       const app = window.MeatHubApp;
+      const addrRes = window.MeatHubPsgc.validate('account');
+      if (!addrRes.valid) {
+        return app.toast(addrRes.error || 'Please complete all Philippine delivery address fields.', 'error');
+      }
+      const a = addrRes.value;
       const payload = {
         id: app.session.customerId,
         fullName: document.getElementById('accName').value.trim(),
         email: document.getElementById('accEmail').value.trim(),
         contact: document.getElementById('accContact').value.trim(),
-        address: document.getElementById('accAddress').value.trim()
+        address: a.fullAddress,
+        regionCode: a.regionCode,
+        regionName: a.regionName,
+        provinceCode: a.provinceCode,
+        provinceName: a.provinceName,
+        cityCode: a.cityCode,
+        cityName: a.cityName,
+        barangayCode: a.barangayCode,
+        barangayName: a.barangayName,
+        streetAddress: a.streetAddress
       };
       try {
         if (window.MeatHubApi.isBackendMode) {
@@ -757,6 +775,7 @@ window.MeatHubCustomer = (() => {
         app.toast('Customer account updated.', 'success');
         app.render();
       } catch (err) {
+        if (err.fieldErrors) window.MeatHubPsgc.applyServerErrors('account', err.fieldErrors);
         app.toast(err.message, 'error');
       }
     }

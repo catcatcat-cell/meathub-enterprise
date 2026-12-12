@@ -595,13 +595,16 @@ window.MeatHubAdmin = (() => {
       <div class="table-wrap">
         <table class="mh-table">
           <thead>
-            <tr><th>Order ID</th><th>Customer Name</th><th>Order Date</th><th>Items</th><th>Total Amount</th><th>Payment Method</th><th>Payment Status</th><th>Order Status</th><th>Actions</th></tr>
+            <tr><th>Order ID</th><th>Customer &amp; Delivery Address</th><th>Order Date</th><th>Items</th><th>Total Amount</th><th>Payment Method</th><th>Payment Status</th><th>Order Status</th><th>Actions</th></tr>
           </thead>
           <tbody>
             ${list.map((o) => `
               <tr>
                 <td class="fw-700">${esc(o.id)}</td>
-                <td>${esc(o.customerName)}</td>
+                <td style="min-width:220px;">
+                  <div class="fw-700">${esc(o.customerName)}</div>
+                  <div class="text-muted" style="font-size:11.5px; line-height:1.35;">${esc(o.fulfillment)} · ${esc(o.address)}</div>
+                </td>
                 <td>${esc(o.date)}</td>
                 <td>${(o.items || []).length}</td>
                 <td class="fw-700 text-maroon">${formatPeso(calcOrderTotal(o))}</td>
@@ -1171,7 +1174,14 @@ window.MeatHubAdmin = (() => {
           <div style="margin-bottom:14px;">
             <div><strong>ID:</strong> ${esc(c.id)} · ${badgeHtml(c.status)}</div>
             <div><strong>Email:</strong> ${esc(c.email)} · <strong>Contact:</strong> ${esc(c.contact)}</div>
-            <div><strong>Delivery Address:</strong> ${esc(c.address)}</div>
+            <div style="margin-top:4px;"><strong>Delivery Address:</strong> ${esc(c.address)}</div>
+            ${c.regionName ? `
+              <div class="address-preview" style="margin-top:8px;">
+                <div><strong>Region:</strong> ${esc(c.regionName)} · <strong>Province:</strong> ${esc(c.provinceName)}</div>
+                <div><strong>City/Municipality:</strong> ${esc(c.cityName)} · <strong>Barangay:</strong> ${esc(c.barangayName)}</div>
+                <div><strong>House / Street / Bldg:</strong> ${esc(c.streetAddress)}</div>
+              </div>
+            ` : ''}
             <div style="margin-top:8px;"><strong>Total Purchases:</strong> <span class="text-maroon fw-700">${formatPeso(total)}</span></div>
           </div>
           <h4 style="margin:0 0 8px;">Order History (${cOrders.length})</h4>
@@ -1264,6 +1274,10 @@ window.MeatHubAdmin = (() => {
       app.openModal(
         `Update Order ${o.id}`,
         `
+          <div style="background:var(--mh-cream); border:1px solid var(--mh-border); border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:12.5px;">
+            <div><strong>Customer:</strong> ${esc(o.customerName)} (${esc(o.fulfillment)})</div>
+            <div class="text-muted" style="margin-top:3px;"><strong>Address:</strong> ${esc(o.address)}</div>
+          </div>
           <form id="ordUpdateForm" onsubmit="MeatHubAdmin.saveOrderUpdate(event, '${esc(o.id)}')">
             <div class="form-group">
               <label class="form-label">Order Status</label>

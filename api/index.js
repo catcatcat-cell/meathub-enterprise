@@ -16,7 +16,8 @@ const routes = {
   '/api/orders': require('./_routes/orders'),
   '/api/transactions': require('./_routes/transactions'),
   '/api/inventory': require('./_routes/inventory'),
-  '/api/settings': require('./_routes/settings')
+  '/api/settings': require('./_routes/settings'),
+  '/api/psgc': require('./_routes/psgc')
 };
 
 for (const [routePath, handler] of Object.entries(routes)) {

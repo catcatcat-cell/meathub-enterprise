@@ -56,7 +56,10 @@ window.MeatHubApi = (() => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || `Request failed (${res.status})`);
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      if (data.fieldErrors) err.fieldErrors = data.fieldErrors;
+      if (data.missingFields) err.missingFields = data.missingFields;
+      throw err;
     }
     return data;
   }

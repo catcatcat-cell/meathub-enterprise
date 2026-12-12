@@ -15,6 +15,8 @@ window.MeatHubApp = (() => {
       loginRole: 'Customer',
       loginMode: 'login', // 'login' | 'register'
       loginError: '',
+      regDraft: { fullName: '', username: '', contact: '', email: '', password: '' },
+      regFieldErrors: {},
       prodView: 'grid',
       dashRange: 'month',
       shopCat: 'All',
@@ -68,6 +70,7 @@ window.MeatHubApp = (() => {
     setLoginMode(mode) {
       this.ui.loginMode = mode;
       this.ui.loginError = '';
+      this.ui.regFieldErrors = {};
       this.render();
     },
 
@@ -157,30 +160,77 @@ window.MeatHubApp = (() => {
       }
     },
 
+    captureRegDraft() {
+      const val = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : undefined;
+      };
+      const d = this.ui.regDraft || {};
+      const fn = val('regFullName');
+      const un = val('regUsername');
+      const em = val('regEmail');
+      const ct = val('regContact');
+      const pw = val('regPassword');
+      if (fn !== undefined) d.fullName = fn;
+      if (un !== undefined) d.username = un;
+      if (em !== undefined) d.email = em;
+      if (ct !== undefined) d.contact = ct;
+      if (pw !== undefined) d.password = pw;
+      this.ui.regDraft = d;
+    },
+
     async handleRegisterCustomer(e) {
       e.preventDefault();
+      this.captureRegDraft();
       const fullName = document.getElementById('regFullName').value.trim();
       const username = document.getElementById('regUsername').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const contact = document.getElementById('regContact').value.trim();
-      const address = document.getElementById('regAddress').value.trim();
       const password = document.getElementById('regPassword').value;
 
-      if (!fullName || !username || !email || !contact || !address || !password) {
-        this.ui.loginError = 'Please complete all customer registration fields.';
+      const fieldErrors = {};
+      if (!fullName) fieldErrors.fullName = 'Full Name is required.';
+      if (!username) fieldErrors.username = 'Username is required.';
+      if (!contact) fieldErrors.contact = 'Contact Number is required.';
+      if (!email) fieldErrors.email = 'Email Address is required.';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fieldErrors.email = 'Please enter a valid email address.';
+      if (!password || password.length < 6) fieldErrors.password = 'Password must be at least 6 characters.';
+
+      const addrResult = window.MeatHubPsgc.validate('register');
+      if (!addrResult.valid) {
+        Object.assign(fieldErrors, addrResult.fieldErrors);
+      }
+
+      if (Object.keys(fieldErrors).length > 0) {
+        this.ui.regFieldErrors = fieldErrors;
+        const firstMsg = fieldErrors.fullName || fieldErrors.username || fieldErrors.contact || fieldErrors.email || fieldErrors.password || addrResult.error;
+        this.ui.loginError = firstMsg;
         this.render();
+        window.MeatHubPsgc.applyServerErrors('register', fieldErrors);
         return;
       }
-      if (password.length < 6) {
-        this.ui.loginError = 'Password must be at least 6 characters.';
-        this.render();
-        return;
-      }
+
+      this.ui.regFieldErrors = {};
+      const addr = addrResult.value;
 
       if (window.MeatHubApi.isBackendMode) {
         try {
           const res = await window.MeatHubApi.request('/api/auth/register', 'POST', {
-            fullName, username, email, contact, address, password
+            fullName,
+            username,
+            email,
+            contact,
+            password,
+            regionCode: addr.regionCode,
+            regionName: addr.regionName,
+            provinceCode: addr.provinceCode,
+            provinceName: addr.provinceName,
+            cityCode: addr.cityCode,
+            cityName: addr.cityName,
+            barangayCode: addr.barangayCode,
+            barangayName: addr.barangayName,
+            streetAddress: addr.streetAddress,
+            address: addr.fullAddress
           });
           window.MeatHubApi.setToken(res.token);
           this.session = res.user;
@@ -188,12 +238,15 @@ window.MeatHubApp = (() => {
           this.customerPage = 'home';
           this.ui.loginError = '';
           this.ui.loginMode = 'login';
+          this.ui.regDraft = { fullName: '', username: '', contact: '', email: '', password: '' };
+          window.MeatHubPsgc.reset('register');
           this.toast(`Account created! Welcome to MeatHub Enterprise, ${fullName}!`, 'success');
           this.render();
           return;
         } catch (err) {
           this.ui.loginError = err.message;
           this.render();
+          if (err.fieldErrors) window.MeatHubPsgc.applyServerErrors('register', err.fieldErrors);
           return;
         }
       }
@@ -207,13 +260,33 @@ window.MeatHubApp = (() => {
         return;
       }
       const newId = `CUS-${Date.now().toString().slice(-5)}`;
-      const newCust = { id: newId, fullName, username, email, password, contact, address, status: 'Active' };
+      const newCust = {
+        id: newId,
+        fullName,
+        username,
+        email,
+        password,
+        contact,
+        address: addr.fullAddress,
+        regionCode: addr.regionCode,
+        regionName: addr.regionName,
+        provinceCode: addr.provinceCode,
+        provinceName: addr.provinceName,
+        cityCode: addr.cityCode,
+        cityName: addr.cityName,
+        barangayCode: addr.barangayCode,
+        barangayName: addr.barangayName,
+        streetAddress: addr.streetAddress,
+        status: 'Active'
+      };
       this.state.customers.push(newCust);
       this.persist();
-      this.session = { role: 'Customer', id: newId, customerId: newId, fullName, email };
+      this.session = { role: 'Customer', id: newId, customerId: newId, fullName, email, address: addr.fullAddress };
       this.customerPage = 'home';
       this.ui.loginError = '';
       this.ui.loginMode = 'login';
+      this.ui.regDraft = { fullName: '', username: '', contact: '', email: '', password: '' };
+      window.MeatHubPsgc.reset('register');
       this.toast(`Customer account created! Welcome, ${fullName}!`, 'success');
       this.render();
     },
@@ -312,7 +385,7 @@ window.MeatHubApp = (() => {
           </div>
 
           <div class="login-right">
-            <div class="login-card">
+            <div class="login-card ${isReg ? 'is-register' : ''}">
               ${!isReg ? `
                 <h2 style="margin:0 0 6px; font-size:26px; font-weight:800;">Welcome Back</h2>
                 <p class="text-muted" style="margin:0 0 18px; font-size:13.5px;">Sign in to access your MeatHub Enterprise account.</p>
@@ -354,33 +427,35 @@ window.MeatHubApp = (() => {
 
                 <form onsubmit="MeatHubApp.handleRegisterCustomer(event)" novalidate>
                   <div class="form-group">
-                    <label class="form-label">Full Name</label>
-                    <input type="text" id="regFullName" class="form-control" placeholder="Juan Dela Cruz">
+                    <label class="form-label">Full Name <span class="req-star">*</span></label>
+                    <input type="text" id="regFullName" class="form-control ${(this.ui.regFieldErrors || {}).fullName ? 'is-invalid' : ''}" value="${esc((this.ui.regDraft || {}).fullName || '')}" placeholder="Juan Dela Cruz" oninput="MeatHubApp.captureRegDraft()">
+                    ${(this.ui.regFieldErrors || {}).fullName ? `<div class="field-error-text">${esc(this.ui.regFieldErrors.fullName)}</div>` : ''}
                   </div>
                   <div class="grid-2" style="gap:10px;">
                     <div class="form-group">
-                      <label class="form-label">Username</label>
-                      <input type="text" id="regUsername" class="form-control" placeholder="jdelacruz">
+                      <label class="form-label">Username <span class="req-star">*</span></label>
+                      <input type="text" id="regUsername" class="form-control ${(this.ui.regFieldErrors || {}).username ? 'is-invalid' : ''}" value="${esc((this.ui.regDraft || {}).username || '')}" placeholder="jdelacruz" oninput="MeatHubApp.captureRegDraft()">
+                      ${(this.ui.regFieldErrors || {}).username ? `<div class="field-error-text">${esc(this.ui.regFieldErrors.username)}</div>` : ''}
                     </div>
                     <div class="form-group">
-                      <label class="form-label">Contact Number</label>
-                      <input type="text" id="regContact" class="form-control" placeholder="0917-000-0000">
+                      <label class="form-label">Contact Number <span class="req-star">*</span></label>
+                      <input type="text" id="regContact" class="form-control ${(this.ui.regFieldErrors || {}).contact ? 'is-invalid' : ''}" value="${esc((this.ui.regDraft || {}).contact || '')}" placeholder="0917-000-0000" oninput="MeatHubApp.captureRegDraft()">
+                      ${(this.ui.regFieldErrors || {}).contact ? `<div class="field-error-text">${esc(this.ui.regFieldErrors.contact)}</div>` : ''}
                     </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Email Address</label>
-                    <input type="email" id="regEmail" class="form-control" placeholder="juan@example.ph">
+                    <label class="form-label">Email Address <span class="req-star">*</span></label>
+                    <input type="email" id="regEmail" class="form-control ${(this.ui.regFieldErrors || {}).email ? 'is-invalid' : ''}" value="${esc((this.ui.regDraft || {}).email || '')}" placeholder="juan@example.ph" oninput="MeatHubApp.captureRegDraft()">
+                    ${(this.ui.regFieldErrors || {}).email ? `<div class="field-error-text">${esc(this.ui.regFieldErrors.email)}</div>` : ''}
                   </div>
-                  <div class="form-group">
-                    <label class="form-label">Delivery Address</label>
-                    <input type="text" id="regAddress" class="form-control" placeholder="House/Street, Barangay, City">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Password</label>
+                  ${window.MeatHubPsgc.renderFieldsHtml('register')}
+                  <div class="form-group" style="margin-top:14px;">
+                    <label class="form-label">Password <span class="req-star">*</span></label>
                     <div class="pw-wrap">
-                      <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters">
+                      <input type="password" id="regPassword" class="form-control ${(this.ui.regFieldErrors || {}).password ? 'is-invalid' : ''}" value="${esc((this.ui.regDraft || {}).password || '')}" placeholder="Minimum 6 characters" oninput="MeatHubApp.captureRegDraft()">
                       <button type="button" id="regPwToggle" class="pw-toggle" onclick="MeatHubApp.toggleLoginPw('regPassword','regPwToggle')">Show</button>
                     </div>
+                    ${(this.ui.regFieldErrors || {}).password ? `<div class="field-error-text">${esc(this.ui.regFieldErrors.password)}</div>` : ''}
                   </div>
                   <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account</button>
                 </form>
@@ -399,8 +474,15 @@ window.MeatHubApp = (() => {
       const root = document.getElementById('appRoot');
       if (!this.session) {
         root.innerHTML = this.renderLogin();
+        if (this.ui.loginMode === 'register' && window.MeatHubPsgc) {
+          window.MeatHubPsgc.mount('register');
+        }
       } else if (this.session.role === 'Customer') {
         root.innerHTML = window.MeatHubCustomer.renderCustomerShell(this);
+        if (this.customerPage === 'account' && window.MeatHubPsgc) {
+          const cust = this.state.customers.find((c) => c.id === this.session.customerId) || {};
+          window.MeatHubPsgc.hydrate('account', cust);
+        }
       } else {
         root.innerHTML = window.MeatHubAdmin.renderAdminShell(this);
       }

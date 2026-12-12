@@ -104,7 +104,16 @@ const SCHEMA_STATEMENTS = [
     email VARCHAR(120) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     contact VARCHAR(50) NOT NULL DEFAULT '',
-    address VARCHAR(255) NOT NULL DEFAULT '',
+    address VARCHAR(500) NOT NULL DEFAULT '',
+    region_code VARCHAR(32) NOT NULL DEFAULT '',
+    region_name VARCHAR(120) NOT NULL DEFAULT '',
+    province_code VARCHAR(32) NOT NULL DEFAULT '',
+    province_name VARCHAR(120) NOT NULL DEFAULT '',
+    city_code VARCHAR(32) NOT NULL DEFAULT '',
+    city_name VARCHAR(120) NOT NULL DEFAULT '',
+    barangay_code VARCHAR(32) NOT NULL DEFAULT '',
+    barangay_name VARCHAR(120) NOT NULL DEFAULT '',
+    street_address VARCHAR(255) NOT NULL DEFAULT '',
     status VARCHAR(32) NOT NULL DEFAULT 'Active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -116,7 +125,7 @@ const SCHEMA_STATEMENTS = [
     customer_name VARCHAR(120) NOT NULL,
     order_date VARCHAR(32) NOT NULL,
     fulfillment VARCHAR(32) NOT NULL DEFAULT 'Delivery',
-    address VARCHAR(255) NOT NULL,
+    address VARCHAR(500) NOT NULL,
     payment_method VARCHAR(48) NOT NULL,
     payment_status VARCHAR(32) NOT NULL DEFAULT 'Unpaid',
     order_status VARCHAR(32) NOT NULL DEFAULT 'Pending',
@@ -389,6 +398,15 @@ async function ensureInitialized() {
         ['categories', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
         ['products', 'created_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP'],
         ['products', 'synced_updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
+        ['customers', 'region_code', "VARCHAR(32) NOT NULL DEFAULT ''"],
+        ['customers', 'region_name', "VARCHAR(120) NOT NULL DEFAULT ''"],
+        ['customers', 'province_code', "VARCHAR(32) NOT NULL DEFAULT ''"],
+        ['customers', 'province_name', "VARCHAR(120) NOT NULL DEFAULT ''"],
+        ['customers', 'city_code', "VARCHAR(32) NOT NULL DEFAULT ''"],
+        ['customers', 'city_name', "VARCHAR(120) NOT NULL DEFAULT ''"],
+        ['customers', 'barangay_code', "VARCHAR(32) NOT NULL DEFAULT ''"],
+        ['customers', 'barangay_name', "VARCHAR(120) NOT NULL DEFAULT ''"],
+        ['customers', 'street_address', "VARCHAR(255) NOT NULL DEFAULT ''"],
         ['customers', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
         ['orders', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
         ['transactions', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP']
@@ -400,6 +418,15 @@ async function ensureInitialized() {
         );
         if (colRows.length === 0) {
           await db.query(`ALTER TABLE \`${tbl}\` ADD COLUMN \`${col}\` ${ddl}`);
+        }
+      }
+      for (const tbl of ['customers', 'orders']) {
+        const [addrLen] = await db.query(
+          `SELECT CHARACTER_MAXIMUM_LENGTH AS maxLen FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = 'address'`,
+          [dbName, tbl]
+        );
+        if (addrLen.length && Number(addrLen[0].maxLen || 0) < 500) {
+          await db.query(`ALTER TABLE \`${tbl}\` MODIFY COLUMN address VARCHAR(500) NOT NULL DEFAULT ''`);
         }
       }
       await db.query(`UPDATE products SET image = REPLACE(image, '.png', '.jpg') WHERE image LIKE 'images/products/%.png'`);
@@ -464,7 +491,9 @@ async function getBootstrapData(user) {
 
   if (user.role === 'Customer') {
     const [custRows] = await db.query(
-      'SELECT id, full_name, username, email, contact, address, status FROM customers WHERE id = ?',
+      `SELECT id, full_name, username, email, contact, address, region_code, region_name, province_code, province_name,
+              city_code, city_name, barangay_code, barangay_name, street_address, status
+       FROM customers WHERE id = ?`,
       [user.id]
     );
     const [ordRows] = await db.query('SELECT * FROM orders WHERE customer_id = ? ORDER BY order_date DESC, id DESC', [user.id]);
@@ -481,7 +510,11 @@ async function getBootstrapData(user) {
     };
   }
 
-  const [custRows] = await db.query('SELECT id, full_name, username, email, contact, address, status FROM customers ORDER BY id');
+  const [custRows] = await db.query(
+    `SELECT id, full_name, username, email, contact, address, region_code, region_name, province_code, province_name,
+            city_code, city_name, barangay_code, barangay_name, street_address, status
+     FROM customers ORDER BY id`
+  );
   const [staffRows] =
     user.role === 'Admin' || user.role === 'Manager' || user.role === 'Staff'
       ? await db.query('SELECT id, full_name, username, email, contact, role, status, is_protected FROM staff_accounts ORDER BY id')
@@ -531,6 +564,15 @@ function mapCustomerRow(c) {
     email: c.email,
     contact: c.contact,
     address: c.address,
+    regionCode: c.region_code || '',
+    regionName: c.region_name || '',
+    provinceCode: c.province_code || '',
+    provinceName: c.province_name || '',
+    cityCode: c.city_code || '',
+    cityName: c.city_name || '',
+    barangayCode: c.barangay_code || '',
+    barangayName: c.barangay_name || '',
+    streetAddress: c.street_address || '',
     status: c.status
   };
 }

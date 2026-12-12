@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
     const fulfillment = ['Delivery', 'Store Pickup'].includes(body.fulfillment) ? body.fulfillment : 'Delivery';
     const paymentMethod = String(body.paymentMethod || 'Cash').trim().slice(0, 48);
     const transactionReference = String(body.transactionReference || '').trim().slice(0, 120);
-    const address = String(body.address || '').trim().slice(0, 255);
+    const address = String(body.address || '').trim().slice(0, 500);
     const customerName = String(body.customerName || user.fullName).trim().slice(0, 120);
     const customerId = user.role === 'Customer' ? user.id : String(body.customerId || user.id).trim();
 
